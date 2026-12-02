@@ -6,7 +6,8 @@ struct ContentView: View {
     @State private var model = EditorModel()
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showingEditor = false
-    @AppStorage("selectedTemplate") private var selectedTemplate = "folder_timestamp"
+    @AppStorage("selectedTemplate") private var selectedTemplate = "reference_frame"
+    @AppStorage("referenceFrameMigration") private var referenceFrameMigration = false
     @AppStorage("outputQuality") private var quality = 60.0
     @AppStorage("theme") private var theme = ""
 
@@ -88,6 +89,12 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("照片水印")
+            .onAppear {
+                if !referenceFrameMigration {
+                    if selectedTemplate == "folder_timestamp" { selectedTemplate = "reference_frame" }
+                    referenceFrameMigration = true
+                }
+            }
             .sheet(isPresented: $showingEditor) {
                 if let template {
                     TemplateEditorView(template: template, store: store) { id in

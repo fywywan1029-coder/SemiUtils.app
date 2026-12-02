@@ -125,6 +125,7 @@ struct RenderNode: Codable, Sendable {
     var middleSpacing: Dimension?
     var delimiterWidth: Dimension?
     var delimiterColor: String?
+    var commonSpacing: Dimension?
     var leftLogo: String?
     var rightLogo: String?
     var centerLogo: String?

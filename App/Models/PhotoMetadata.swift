@@ -23,6 +23,9 @@ struct PhotoMetadata: Sendable {
         put("Make", tiff[kCGImagePropertyTIFFMake])
         put("CameraModelName", tiff[kCGImagePropertyTIFFModel])
         put("LensModel", exif[kCGImagePropertyExifLensModel])
+        if let focal = exif[kCGImagePropertyExifFocalLength] as? NSNumber, focal.doubleValue > 0 {
+            fields["FocalLength"] = Self.decimal(focal.doubleValue)
+        }
         if let focal = exif[kCGImagePropertyExifFocalLenIn35mmFilm] as? NSNumber, focal.doubleValue > 0 {
             fields["FocalLengthIn35mmFormat"] = Self.decimal(focal.doubleValue, minimum: 1) + " mm"
         }
@@ -94,12 +97,21 @@ struct PhotoMetadata: Sendable {
             let shutter = values["ShutterSpeed"] ?? values["ShutterSpeedValue"] ?? fallback
             return "\(focal) f/\(aperture) \(shutter)s ISO\(values["ISO"] ?? (fallback.isEmpty ? "" : "0"))"
         }
+        let actualFocal = values["FocalLength"].map { value in
+            value.hasSuffix(".0") ? String(value.dropLast(2)) : value
+        }
+        let aperture = values["AperatureValue"] ?? values["FNumber"].map { value in
+            value.contains(".") ? value : value + ".0"
+        } ?? "-"
+        let shutter = values["ShutterSpeed"] ?? values["ShutterSpeedValue"] ?? "-"
         let tokens: [String: String] = [
             "camera": model.replacingOccurrences(of: "_", with: ""),
             "lens": values["LensModel"] ?? "-",
             "parameters": parameters(fallback: "-", compactFocal: true),
             "parametersStrict": parameters(fallback: "", compactFocal: false),
-            "date": String(date.prefix(16)), "theme": theme, "filename": filename,
+            "parametersStyled": "\(actualFocal.map { $0 + "mm" } ?? "-") f/\(aperture) \(shutter) ISO\(values["ISO"] ?? "-")",
+            "focalLength": actualFocal ?? "-", "date": String(date.prefix(16)), "dateOnly": String(date.prefix(10)),
+            "theme": theme, "filename": filename,
             "modelBeforeZ": pieces.count > 1 ? pieces[0] : (values["CameraModelName"] ?? ""),
             "modelAfterZ": pieces.count > 1 ? pieces.dropFirst().joined(separator: "Z").replacingOccurrences(of: "_", with: "") : ""
         ]

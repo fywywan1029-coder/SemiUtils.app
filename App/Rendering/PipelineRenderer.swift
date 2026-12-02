@@ -343,7 +343,7 @@ struct PipelineRenderer {
         let rightLogo = try context.resources.logo(node.rightLogo, metadata: context.metadata)
         let centerLogo = try context.resources.logo(node.centerLogo, metadata: context.metadata)
         let width = image.width + left + right, height = image.height + top + bottom
-        let common = Int(Double(width) * 0.02)
+        let common = context.dimension(node.commonSpacing, default: Int(Double(width) * 0.02))
         let elementHeight = max(lt.height + lb.height, rt.height + rb.height) + middle
         let elementMargin = (bottom - elementHeight)/2
         let footerY = top + image.height

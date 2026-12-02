@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "reference_frame",
+  "name": "经典留白",
+  "nodes": [
+    {
+      "processor_name": "margin",
+      "left_margin": {"vw": 2.2},
+      "right_margin": {"vw": 2.2},
+      "top_margin": {"vw": 2.2},
+      "bottom_margin": {"vw": 2.2},
+      "margin_color": "white"
+    },
+    {
+      "processor_name": "watermark",
+      "right_logo": "auto",
+      "right_alignment": "left",
+      "bottom_margin": {"vh": 11.5},
+      "middle_spacing": {"vh": 0.5},
+      "common_spacing": {"vw": 1.2},
+      "delimiter_width": {"vw": 0.05},
+      "delimiter_color": "#d8d8d6",
+      "color": "white",
+      "blocks": {
+        "left_top": {
+          "processor_name": "rich_text",
+          "text": "${lens}",
+          "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+          "height": {"vh": 2.8},
+          "color": "#151515"
+        },
+        "left_bottom": {
+          "processor_name": "rich_text",
+          "text": "${camera}",
+          "font_path": "AlibabaPuHuiTi-2-45-Light.otf",
+          "height": {"vh": 2.0},
+          "color": "#b7b7b7"
+        },
+        "right_top": {
+          "processor_name": "rich_text",
+          "text": "${parametersStyled}",
+          "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+          "height": {"vh": 2.6},
+          "color": "#151515"
+        },
+        "right_bottom": {
+          "processor_name": "rich_text",
+          "text": "${dateOnly}",
+          "font_path": "AlibabaPuHuiTi-2-45-Light.otf",
+          "height": {"vh": 1.9},
+          "color": "#b7b7b7"
+        }
+      }
+    }
+  ]
+}

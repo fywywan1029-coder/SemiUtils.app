@@ -8,12 +8,15 @@ final class MetadataTests: XCTestCase {
             kCGImagePropertyPixelWidth: 6000, kCGImagePropertyPixelHeight: 4000, kCGImagePropertyOrientation: 6,
             kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFMake: "NIKON CORPORATION", kCGImagePropertyTIFFModel: "NIKON Z_6_2"],
             kCGImagePropertyExifDictionary: [kCGImagePropertyExifFocalLenIn35mmFilm: 50,
+                                           kCGImagePropertyExifFocalLength: 9,
                                            kCGImagePropertyExifFNumber: 4, kCGImagePropertyExifExposureTime: 0.004,
                                            kCGImagePropertyExifISOSpeedRatings: [100],
                                            kCGImagePropertyExifDateTimeOriginal: "2026:12:02 10:24:36"]
         ])
         XCTAssertEqual(metadata.rawWidth, 6000)
         XCTAssertEqual(metadata.orientation, 6)
+        XCTAssertEqual(metadata.expand("${parametersStyled}|${dateOnly}", theme: "", filename: ""),
+                       "9mm f/4.0 1/250 ISO100|2026-12-02")
         XCTAssertEqual(metadata.expand("${camera} | ${parameters} | ${date}", theme: "", filename: ""),
                        "NIKON Z62 | 50.0mm f/4 1/250s ISO100 | 2026-12-02 10:24")
     }

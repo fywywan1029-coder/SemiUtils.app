@@ -53,6 +53,12 @@ def check():
         for index, node in enumerate(template["nodes"]):
             assert all(0 <= source <= index for source in node.get("select", [])), identifier
         checks += 1
+    reference_style = json.loads((ROOT / "App/Resources/Templates/reference_frame.json").read_text(encoding="utf-8"))
+    assert reference_style["id"] == "reference_frame"
+    assert [node["processor_name"] for node in reference_style["nodes"]] == ["margin", "watermark"]
+    assert reference_style["nodes"][1]["blocks"]["left_top"]["text"] == "${lens}"
+    assert reference_style["nodes"][1]["blocks"]["right_top"]["text"] == "${parametersStyled}"
+    checks += 1
     for case in manifest["cases"]:
         for identifier, item in case["outputs"].items():
             path = ROOT / "Tests/Fixtures" / item["file"]

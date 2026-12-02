@@ -79,6 +79,23 @@ final class RenderingTests: XCTestCase {
         XCTAssertEqual(try rendered.cropped(x: 0, y: 1, width: 1, height: 1).rgbaBytes(), [0,0,255,255])
     }
 
+    func testReferenceFrameAddsBalancedWhiteMarginsAndStyledMetadata() throws {
+        let source = try Raster.canvas(width: 900, height: 600, color: .black)
+        let metadata = PhotoMetadata(rawWidth: 900, rawHeight: 600, values: [
+            "CameraModelName": "SONY ZV-E10", "LensModel": "Viltrox 9mm F2.8 E", "FocalLength": "9",
+            "FNumber": "8", "ShutterSpeed": "1/160", "ISO": "125", "DateTimeOriginal": "2026-12-01 12:50:45"
+        ])
+        let context = RenderContext(source: source, metadata: metadata, scale: 1, theme: "", filename: "DSC03223",
+                                    resources: .bundled, ciContext: ciContext)
+        let url = Bundle.main.resourceURL!.appendingPathComponent("Templates/reference_frame.json")
+        let template = try TemplateDocument.decode(Data(contentsOf: url))
+        let output = try PipelineRenderer(context: context).render(template.nodes)
+        XCTAssertEqual(output.width, 938) // 2.2% left/right margins, rounded from the original dimensions.
+        XCTAssertEqual(output.height, 707)
+        XCTAssertEqual(metadata.expand("${parametersStyled}|${dateOnly}", theme: "", filename: ""),
+                       "9mm f/8.0 1/160 ISO125|2026-12-01")
+    }
+
     func testOriginalFontSizesAndWhitespace() throws {
         let decoder = JSONDecoder(); decoder.keyDecodingStrategy = .convertFromSnakeCase
         let manifest = try decoder.decode(FixtureManifest.self, from: Data(contentsOf: fixtures.appendingPathComponent("manifest.json")))

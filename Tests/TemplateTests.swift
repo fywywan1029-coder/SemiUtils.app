@@ -22,7 +22,7 @@ final class TemplateTests: XCTestCase {
     func testAllBundledTemplatesDecodeAndRoundTrip() throws {
         let folder = Bundle.main.resourceURL!.appendingPathComponent("Templates")
         let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }
-        XCTAssertEqual(files.count, 7)
+        XCTAssertEqual(files.count, 8)
         for file in files {
             let original = try TemplateDocument.decode(Data(contentsOf: file))
             let decoded = try TemplateDocument.decode(original.encoded())

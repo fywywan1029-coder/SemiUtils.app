@@ -4,11 +4,11 @@
 
 ## 当前交付状态
 
-- 已提供七套原生模板、17 种原有处理器、原字体和 Logo、模板编辑/新建/另存为、相册单选/多选、预览、批量保存源码。
+- 已提供原有七套原生模板及“经典留白”参考样式、17 种原有处理器、原字体和 Logo、模板编辑/新建/另存为、相册单选/多选、预览、批量保存源码。
 - 已提供 XcodeGen 工程定义和 GitHub Actions 未签名 IPA 工作流。
 - 已用原始 Python 处理器生成 28 张对照图和 12 份文字探针；没有修改 `reference/`。
 - 本地已验证模板转换语义、Swift 语法树、资源引用、原文件哈希及 IPA 封装脚本。
-- **尚未执行 Apple SDK 编译、模拟器测试、IPA 归档和真机验收。** 当前环境是 Windows，且尚无 GitHub 远程仓库。请勿把源码检查通过理解为 iOS App 已经验证可运行。
+- 已上传到 `fywywan1029-coder/SemiUtils.app`。用户提供的 Actions 截图显示提交 `1dce3c9` 的 `build` 和 `source-checks` 均成功，并生成 `SemiUtils-unsigned`（约 13.8 MB）及诊断产物；工作流在测试通过后才归档。尚未独立检查 xcresult，**自签安装与真机验收仍待完成**。
 
 具体边界及验收项见 [docs/STATUS.md](docs/STATUS.md)。
 

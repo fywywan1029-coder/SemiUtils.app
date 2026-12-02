@@ -5,14 +5,19 @@
 | 项目 | 状态与证据 |
 |---|---|
 | 原项目只读保留 | 73 个原文件 SHA-256 检查通过 |
-| 七套原生模板 | 已转换，28 种输入/模板组合与原 Jinja 的有效参数完全一致 |
+| 原有七套模板 | 已转换，28 种输入/模板组合与原 Jinja 的有效参数完全一致 |
+| 经典留白样式 | 新增按用户参考图排版的预设，镜头/机身分层、实际焦距、留边与默认选择；待云端编译及真机验收 |
 | 对照资源 | 28 份原版成片、12 份文字探针、4 个输入和 manifest |
-| 原生渲染源码 | 17 种原处理器已实现，待 Apple SDK 编译及图像验收 |
+| 原生渲染源码 | 17 种原处理器已实现，云端构建成功，待真机图像验收 |
 | 相册与页面源码 | 已实现，待模拟器/真机检查 |
 | 工程与工作流 | XcodeGen + Xcode 27.2；测试通过后生成未签名 IPA |
-| Windows 检查 | 147 项 Swift 语法树、JSON/YAML、资源、原始哈希及打包脚本检查通过 |
-| Xcode 类型检查 / XCTest | 未运行，需上传 GitHub 后执行 |
-| 未签名 IPA | 未生成；Windows 不能在本地替代 Xcode 归档 |
+| Windows 检查 | 149 项 Swift 语法树、JSON/YAML、资源、原始哈希及打包脚本检查通过 |
+| Xcode 类型检查 / XCTest | 上次提交 `1dce3c9` 的 Actions 截图显示 build 成功；本次新增样式尚待重新运行 XCTest |
+| 未签名 IPA | Actions 已生成 SemiUtils-unsigned 产物，截图显示约 13.8 MB |
 | 真机效果和权限 | 未验收，需自签安装后检查 |
 
-下一步是将项目上传到新 GitHub 仓库，运行 Build iOS，修复实际编译或测试暴露的问题，再进行自签真机验收。无需在聊天中提供 Apple 密码、证书私钥或 GitHub Token。
+仓库：https://github.com/fywywan1029-coder/SemiUtils.app 。
+
+构建记录：https://github.com/fywywan1029-coder/SemiUtils.app/actions/runs/46854845000 。用户提供的截图显示提交 `1dce3c9` 的 `build` 与 `source-checks` 均成功，并生成 `SemiUtils-unsigned` 和 `ios-diagnostics`。本地 HEAD 为 `1dce3c970a84717f0edb3c1ea9e66d7da1222689`，与截图中的提交短号一致。GitHub API 核验遇到未认证请求限流，以上云端结果依据截图记录。
+
+下一步：本次样式调整需重新运行 GitHub Actions，成功后下载新 `SemiUtils-unsigned` 并自签安装，核对经典留白样式及七套原模板的预览与成片，再检查相册保存和配置恢复。构建通过不能替代真机验收。无需在聊天中提供 Apple 密码、证书私钥或 GitHub Token。
