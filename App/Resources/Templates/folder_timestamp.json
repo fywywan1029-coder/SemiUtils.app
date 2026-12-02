@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "folder_timestamp",
+  "name": "主题名称＋拍摄时间",
+  "nodes": [
+    {
+      "text_segments": [
+        {
+          "text": "${theme}",
+          "color": "(232,141,52)"
+        },
+        {
+          "text": "    ",
+          "color": "(232,141,52)"
+        },
+        {
+          "text": "${date}",
+          "color": "(232,141,52)"
+        }
+      ],
+      "height": {
+        "vh": 3.0
+      },
+      "processor_name": "watermark_with_timestamp"
+    }
+  ]
+}

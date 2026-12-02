@@ -1,0 +1,41 @@
+import ImageIO
+import XCTest
+@testable import SemiUtils
+
+final class MetadataTests: XCTestCase {
+    func testImageIOMetadataFormatting() {
+        let metadata = PhotoMetadata(properties: [
+            kCGImagePropertyPixelWidth: 6000, kCGImagePropertyPixelHeight: 4000, kCGImagePropertyOrientation: 6,
+            kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFMake: "NIKON CORPORATION", kCGImagePropertyTIFFModel: "NIKON Z_6_2"],
+            kCGImagePropertyExifDictionary: [kCGImagePropertyExifFocalLenIn35mmFilm: 50,
+                                           kCGImagePropertyExifFNumber: 4, kCGImagePropertyExifExposureTime: 0.004,
+                                           kCGImagePropertyExifISOSpeedRatings: [100],
+                                           kCGImagePropertyExifDateTimeOriginal: "2026:12:02 10:24:36"]
+        ])
+        XCTAssertEqual(metadata.rawWidth, 6000)
+        XCTAssertEqual(metadata.orientation, 6)
+        XCTAssertEqual(metadata.expand("${camera} | ${parameters} | ${date}", theme: "", filename: ""),
+                       "NIKON Z62 | 50.0mm f/4 1/250s ISO100 | 2026-12-02 10:24")
+    }
+
+    func testAPEXFallbackAndMissingFields() {
+        let metadata = PhotoMetadata(properties: [kCGImagePropertyExifDictionary: [
+            kCGImagePropertyExifApertureValue: 4, kCGImagePropertyExifShutterSpeedValue: 8
+        ]])
+        XCTAssertEqual(metadata.values["FNumber"], "4")
+        XCTAssertEqual(metadata.values["ShutterSpeedValue"], "1/256")
+        XCTAssertEqual(metadata.expand("${date}|${lens}|${camera}", theme: "", filename: ""), "0|-|-")
+        XCTAssertEqual(metadata.expand("${parameters}", theme: "", filename: ""), " f/4 1/256s ISO0")
+    }
+
+    func testThemeIsNeverInterpretedTwice() {
+        let metadata = PhotoMetadata(rawWidth: 100, rawHeight: 200, values: ["ISO": "100"])
+        XCTAssertEqual(metadata.expand("${theme}", theme: "${exif:ISO}", filename: ""), "${exif:ISO}")
+        XCTAssertEqual(metadata.expand("${exif:ISO}", theme: "", filename: ""), "100")
+    }
+
+    func testNikonPartitionMatchesFirstZ() {
+        let metadata = PhotoMetadata(rawWidth: 1, rawHeight: 1, values: ["CameraModelName": "NIKON Z_6_Z"])
+        XCTAssertEqual(metadata.expand("${modelBeforeZ}|${modelAfterZ}", theme: "", filename: ""), "NIKON |6Z")
+    }
+}

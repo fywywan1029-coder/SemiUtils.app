@@ -1,0 +1,26 @@
+{
+  "AlibabaPuHuiTi-2-45-Light.otf": {
+    "ascent": 543,
+    "descent": 175
+  },
+  "AlibabaPuHuiTi-2-85-Bold.otf": {
+    "ascent": 543,
+    "descent": 175
+  },
+  "Roboto-Bold.ttf": {
+    "ascent": 475,
+    "descent": 125
+  },
+  "Roboto-Light.ttf": {
+    "ascent": 475,
+    "descent": 125
+  },
+  "Roboto-Medium.ttf": {
+    "ascent": 475,
+    "descent": 125
+  },
+  "Roboto-Regular.ttf": {
+    "ascent": 475,
+    "descent": 125
+  }
+}

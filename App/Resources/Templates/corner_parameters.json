@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "corner_parameters",
+  "name": "右下角参数",
+  "nodes": [
+    {
+      "processor_name": "rich_text",
+      "text": "${parametersStrict}",
+      "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+      "color": "white",
+      "height": {
+        "vh": 3.0
+      },
+      "trim": true
+    },
+    {
+      "processor_name": "alignment",
+      "horizontal_alignment": "right",
+      "vertical_alignment": "bottom",
+      "offsets": [
+        [
+          0,
+          0
+        ],
+        [
+          {
+            "vh": 5.0
+          },
+          {
+            "vh": 5.0
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "standard_shadow",
+  "name": "标准水印2",
+  "nodes": [
+    {
+      "processor_name": "rounded_corner",
+      "border_radius": {
+        "vh": 1.0
+      }
+    },
+    {
+      "processor_name": "shadow",
+      "shadow_color": "black",
+      "shadow_radius": 100
+    },
+    {
+      "right_logo": "auto",
+      "color": "white",
+      "delimiter_color": "#ffffff00",
+      "left_margin": 100,
+      "right_margin": 100,
+      "top_margin": 100,
+      "processor_name": "watermark",
+      "blocks": {
+        "left_top": {
+          "text_segments": [
+            {
+              "text": "${camera}",
+              "color": "black",
+              "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+              "is_bold": true
+            }
+          ],
+          "processor_name": "multi_rich_text"
+        },
+        "left_bottom": {
+          "processor_name": "rich_text",
+          "text": "${lens}",
+          "color": "#242424"
+        },
+        "right_top": {
+          "processor_name": "rich_text",
+          "text": "${parameters}",
+          "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+          "color": "#242424"
+        },
+        "right_bottom": {
+          "processor_name": "rich_text",
+          "text": "${date}",
+          "color": "#242424"
+        }
+      }
+    },
+    {
+      "processor_name": "margin",
+      "bottom_margin": {
+        "vh": 2.0
+      }
+    }
+  ]
+}

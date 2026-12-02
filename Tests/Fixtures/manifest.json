@@ -1,0 +1,394 @@
+{
+  "pillow": "12.1.0",
+  "reference_version": "2.1.5",
+  "cases": [
+    {
+      "id": "landscape",
+      "source": "landscape.jpg",
+      "raw_width": 900,
+      "raw_height": 600,
+      "orientation": 1,
+      "metadata": {
+        "Make": "NIKON CORPORATION",
+        "CameraModelName": "NIKON Z_6_2",
+        "LensModel": "NIKKOR Z 24-70mm f/4 S",
+        "FocalLengthIn35mmFormat": "50.0 mm",
+        "FNumber": "4",
+        "ShutterSpeed": "1/250",
+        "ISO": "100",
+        "DateTimeOriginal": "2026-12-02 10:24:36.000+08:00",
+        "ImageWidth": "900",
+        "ImageHeight": "600"
+      },
+      "theme": "旅途",
+      "outputs": {
+        "standard": {
+          "file": "landscape-standard.png",
+          "width": 900,
+          "height": 672,
+          "sha256": "21bdb7038641153f7553d107d4ca3a8d9e84a4a600bac0c5ac1f6da7121781d0"
+        },
+        "standard_shadow": {
+          "file": "landscape-standard_shadow.png",
+          "width": 1500,
+          "height": 1232,
+          "sha256": "0667af32838e091c296d5292adf00bbbba5074215c79704774d55f1ce24e74c5"
+        },
+        "corner_parameters": {
+          "file": "landscape-corner_parameters.png",
+          "width": 900,
+          "height": 600,
+          "sha256": "bdcf8eb4e8d12f85041e52312136c46ba3e0ff58118585b0b6b25f40ed7bc7cd"
+        },
+        "folder_timestamp": {
+          "file": "landscape-folder_timestamp.png",
+          "width": 900,
+          "height": 600,
+          "sha256": "a21500a4b42df113c0b2db2a5e12038bc35cb84f5e7f54ae41598376079e121e"
+        },
+        "center_logo": {
+          "file": "landscape-center_logo.png",
+          "width": 924,
+          "height": 672,
+          "sha256": "0cd843cb39a2d397aa6d93e76b1431721c0deedaac59f8ed3c2294c7d9c730be"
+        },
+        "blur": {
+          "file": "landscape-blur.png",
+          "width": 1215,
+          "height": 810,
+          "sha256": "f90185326d086ec9bf353fbb5bf8d45241c44609f01ffc32f72fb2cebb90c34d"
+        },
+        "nikon_blur": {
+          "file": "landscape-nikon_blur.png",
+          "width": 1215,
+          "height": 810,
+          "sha256": "50f76efe9a1e58f9f058ba0f30c9e5dc13d72c585b55d5a59d788fb9d5386bb3"
+        }
+      }
+    },
+    {
+      "id": "portrait",
+      "source": "portrait.jpg",
+      "raw_width": 600,
+      "raw_height": 900,
+      "orientation": 1,
+      "metadata": {
+        "Make": "NIKON CORPORATION",
+        "CameraModelName": "NIKON Z_6_2",
+        "LensModel": "NIKKOR Z 24-70mm f/4 S",
+        "FocalLengthIn35mmFormat": "50.0 mm",
+        "FNumber": "4",
+        "ShutterSpeed": "1/250",
+        "ISO": "100",
+        "DateTimeOriginal": "2026-12-02 10:24:36.000+08:00",
+        "ImageWidth": "600",
+        "ImageHeight": "900"
+      },
+      "theme": "旅途",
+      "outputs": {
+        "standard": {
+          "file": "portrait-standard.png",
+          "width": 600,
+          "height": 1008,
+          "sha256": "1b37aeeaaa135383b82c4f5ab174d1b1eb1fdfb90d5a1202caafa315e988f096"
+        },
+        "standard_shadow": {
+          "file": "portrait-standard_shadow.png",
+          "width": 1200,
+          "height": 1574,
+          "sha256": "55b030db08850d6019e8131b747d32cc7463e85df304637a39e9359ac4d0b108"
+        },
+        "corner_parameters": {
+          "file": "portrait-corner_parameters.png",
+          "width": 600,
+          "height": 900,
+          "sha256": "3ee24b9fcbd6445567abe6d452c846afc2791e2c760232a19e69f7e53c03f828"
+        },
+        "folder_timestamp": {
+          "file": "portrait-folder_timestamp.png",
+          "width": 600,
+          "height": 900,
+          "sha256": "ab58d7a5d911cf1268a374587eb9466f85874748bb7ff2113d91549c07c9b40a"
+        },
+        "center_logo": {
+          "file": "portrait-center_logo.png",
+          "width": 636,
+          "height": 1008,
+          "sha256": "a8a9aac4b3b69bc6a5d31cc40fd09434b9eef24094a138afc48c74da6bf6a019"
+        },
+        "blur": {
+          "file": "portrait-blur.png",
+          "width": 810,
+          "height": 1215,
+          "sha256": "eb3782dccd03d207c5ce4e2bdecf22aa44f7fb953a24a79c27d9e500f7b3e715"
+        },
+        "nikon_blur": {
+          "file": "portrait-nikon_blur.png",
+          "width": 810,
+          "height": 1215,
+          "sha256": "c477658e0539651df29fffa3889b225f91a468415ab447615fe0eedebf75b256"
+        }
+      }
+    },
+    {
+      "id": "rotated",
+      "source": "rotated.jpg",
+      "raw_width": 900,
+      "raw_height": 600,
+      "orientation": 6,
+      "metadata": {
+        "Make": "NIKON CORPORATION",
+        "CameraModelName": "NIKON Z_6_2",
+        "LensModel": "NIKKOR Z 24-70mm f/4 S",
+        "FocalLengthIn35mmFormat": "50.0 mm",
+        "FNumber": "4",
+        "ShutterSpeed": "1/250",
+        "ISO": "100",
+        "DateTimeOriginal": "2026-12-02 10:24:36.000+08:00",
+        "ImageWidth": "900",
+        "ImageHeight": "600"
+      },
+      "theme": "旅途",
+      "outputs": {
+        "standard": {
+          "file": "rotated-standard.png",
+          "width": 600,
+          "height": 1008,
+          "sha256": "18da5de0166669cd322b6c6b9f8663dc1ea0013af6350251397f6c197b54abd9"
+        },
+        "standard_shadow": {
+          "file": "rotated-standard_shadow.png",
+          "width": 1200,
+          "height": 1568,
+          "sha256": "1728593480632ec38689c8f555d970cc9a26189496c2329980f2d4ec2508d68b"
+        },
+        "corner_parameters": {
+          "file": "rotated-corner_parameters.png",
+          "width": 600,
+          "height": 900,
+          "sha256": "d3a1bd7c90e1e42a893f111ac24bad444528c769365f32dce03b52d5aee9e1fb"
+        },
+        "folder_timestamp": {
+          "file": "rotated-folder_timestamp.png",
+          "width": 600,
+          "height": 900,
+          "sha256": "d919569283cb26e80675c1177ef98e4ae2edd1ed8e5d4036dce8cc1ba6226987"
+        },
+        "center_logo": {
+          "file": "rotated-center_logo.png",
+          "width": 624,
+          "height": 1008,
+          "sha256": "ccea658ea1ba3ef38f44c8f4d3676730e29902c9c05cbaafd3e85704f250642b"
+        },
+        "blur": {
+          "file": "rotated-blur.png",
+          "width": 1215,
+          "height": 810,
+          "sha256": "d77de8731f93b5beb90bd518ce611687dd6bb668c721557e42eb6737f5a087f8"
+        },
+        "nikon_blur": {
+          "file": "rotated-nikon_blur.png",
+          "width": 1215,
+          "height": 810,
+          "sha256": "c05072afc140ece8bdcc8cadc0f3d2f45f3674e4e32f16c21b97cbd2050a3fcc"
+        }
+      }
+    },
+    {
+      "id": "missing",
+      "source": "missing.jpg",
+      "raw_width": 900,
+      "raw_height": 600,
+      "orientation": 1,
+      "metadata": {
+        "ImageWidth": "900",
+        "ImageHeight": "600"
+      },
+      "theme": "旅途",
+      "outputs": {
+        "standard": {
+          "file": "missing-standard.png",
+          "width": 900,
+          "height": 672,
+          "sha256": "4cef881b8102d7a552ab72f541c31df0c22fc22c07e7e4c2a74a582396e2b696"
+        },
+        "standard_shadow": {
+          "file": "missing-standard_shadow.png",
+          "width": 1500,
+          "height": 1232,
+          "sha256": "9f11f5a61256d3074c75d829f17eee8bfe4373170c8b7abc314db2beae2425cd"
+        },
+        "corner_parameters": {
+          "file": "missing-corner_parameters.png",
+          "width": 900,
+          "height": 600,
+          "sha256": "1a5fc9839ff8194128c44f9c8f18a5de9cf1496311b155bb0f730bfdebad2c49"
+        },
+        "folder_timestamp": {
+          "file": "missing-folder_timestamp.png",
+          "width": 900,
+          "height": 600,
+          "sha256": "3a66cff3afbcc59ce3a75902a94868ece4c85a09bd08518c34f693e9597fc97f"
+        },
+        "center_logo": {
+          "file": "missing-center_logo.png",
+          "width": 924,
+          "height": 672,
+          "sha256": "221371d29be3ef7a0afb38d6fd88fa69e70d5e6b88a2733c520122de69d29e4f"
+        },
+        "blur": {
+          "file": "missing-blur.png",
+          "width": 1215,
+          "height": 810,
+          "sha256": "a398b86439a5f78cfd8c677471a8d734f4188f0b7317f935ea8605583fb01fa6"
+        },
+        "nikon_blur": {
+          "file": "missing-nikon_blur.png",
+          "width": 1215,
+          "height": 810,
+          "sha256": "a25062452ed6ced89541fc91e5c834f3f182ee5d6847141436702e96fdba56b8"
+        }
+      }
+    }
+  ],
+  "text_probes": [
+    {
+      "text": "NIKON Z62",
+      "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+      "height": 18,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-0.png",
+      "expected_width": 129,
+      "expected_height": 18,
+      "has_ink": true
+    },
+    {
+      "text": "50.0mm f/4 1/250s ISO100",
+      "font_path": "AlibabaPuHuiTi-2-45-Light.otf",
+      "height": 18,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-1.png",
+      "expected_width": 273,
+      "expected_height": 18,
+      "has_ink": true
+    },
+    {
+      "text": "NIKKOR Z 24-70mm f/4 S",
+      "font_path": null,
+      "height": 21,
+      "trim": false,
+      "is_bold": false,
+      "file": "text-probe-2.png",
+      "expected_width": 169,
+      "expected_height": 21,
+      "has_ink": true
+    },
+    {
+      "text": "旅途",
+      "font_path": null,
+      "height": 18,
+      "trim": false,
+      "is_bold": false,
+      "file": "text-probe-3.png",
+      "expected_width": 24,
+      "expected_height": 18,
+      "has_ink": true
+    },
+    {
+      "text": "    ",
+      "font_path": null,
+      "height": 18,
+      "trim": false,
+      "is_bold": false,
+      "file": "text-probe-4.png",
+      "expected_width": 12,
+      "expected_height": 18,
+      "has_ink": false
+    },
+    {
+      "text": "Z",
+      "font_path": "SpecialAlphabets P04 Regular.otf",
+      "height": 24,
+      "trim": true,
+      "is_bold": true,
+      "file": "text-probe-5.png",
+      "expected_width": 20,
+      "expected_height": 27,
+      "has_ink": true
+    },
+    {
+      "text": "Ag 1/250 ISO100",
+      "font_path": "AlibabaPuHuiTi-2-45-Light.otf",
+      "height": 24,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-6.png",
+      "expected_width": 197,
+      "expected_height": 24,
+      "has_ink": true
+    },
+    {
+      "text": "Ag 1/250 ISO100",
+      "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+      "height": 24,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-7.png",
+      "expected_width": 209,
+      "expected_height": 24,
+      "has_ink": true
+    },
+    {
+      "text": "Ag 1/250 ISO100",
+      "font_path": "Roboto-Bold.ttf",
+      "height": 24,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-8.png",
+      "expected_width": 198,
+      "expected_height": 24,
+      "has_ink": true
+    },
+    {
+      "text": "Ag 1/250 ISO100",
+      "font_path": "Roboto-Light.ttf",
+      "height": 24,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-9.png",
+      "expected_width": 190,
+      "expected_height": 24,
+      "has_ink": true
+    },
+    {
+      "text": "Ag 1/250 ISO100",
+      "font_path": "Roboto-Medium.ttf",
+      "height": 24,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-10.png",
+      "expected_width": 196,
+      "expected_height": 24,
+      "has_ink": true
+    },
+    {
+      "text": "Ag 1/250 ISO100",
+      "font_path": "Roboto-Regular.ttf",
+      "height": 24,
+      "trim": true,
+      "is_bold": false,
+      "file": "text-probe-11.png",
+      "expected_width": 194,
+      "expected_height": 24,
+      "has_ink": true
+    }
+  ],
+  "notes": [
+    "Original processors are imported without source edits.",
+    "ExifTool is replaced only by fixed metadata injection.",
+    "Fixtures are synthetic color patterns, not personal photos.",
+    "Golden PNGs compare pre-encoding RGB; platform JPEG/HEIC quality is tested separately."
+  ]
+}

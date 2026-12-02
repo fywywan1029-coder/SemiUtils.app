@@ -1,0 +1,14 @@
+# XcodeGen output and local build products
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+build/
+outputs/
+work/
+.tools/
+.DS_Store
+__pycache__/
+*.pyc
+*.ipa
+*.xcarchive/
+*.xcresult/

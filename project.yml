@@ -1,0 +1,101 @@
+name: SemiUtils
+options:
+  minimumXcodeGenVersion: 2.44.1
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  SemiUtils:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - Resources
+      - path: App/Resources/Templates
+        type: folder
+        buildPhase: resources
+      - path: App/Resources/Compatibility
+        type: folder
+        buildPhase: resources
+      - path: App/Resources/Assets.xcassets
+        buildPhase: resources
+      - path: reference/semi-utils-main/config/fonts
+        type: folder
+        buildPhase: resources
+      - path: reference/semi-utils-main/config/logos
+        type: folder
+        buildPhase: resources
+      - path: reference/semi-utils-main/LICENSE
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: personal.semiutils.ios
+        PRODUCT_NAME: SemiUtils
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: 照片水印
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSPhotoLibraryAddUsageDescription: 将添加水印后的照片保存到系统相册。
+        UIAppFonts:
+          - fonts/AlibabaPuHuiTi-2-45-Light.otf
+          - fonts/AlibabaPuHuiTi-2-85-Bold.otf
+          - fonts/Roboto-Regular.ttf
+          - fonts/Roboto-Light.ttf
+          - fonts/Roboto-Medium.ttf
+          - fonts/Roboto-Bold.ttf
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  SemiUtilsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+        excludes:
+          - Fixtures
+      - path: Tests/Fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: SemiUtils
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: personal.semiutils.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SemiUtils:
+    build:
+      targets:
+        SemiUtils: all
+    test:
+      targets:
+        - SemiUtilsTests
+      gatherCoverageData: true
+    archive:
+      config: Release

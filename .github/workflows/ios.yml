@@ -1,0 +1,96 @@
+name: Build iOS
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      XCODEGEN_VERSION: 2.44.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$DEVELOPER_DIR"
+          xcodebuild -version
+          xcodebuild -showsdks
+          python3 -c 'import subprocess; v=subprocess.check_output(["xcrun","--sdk","iphoneos","--show-sdk-version"],text=True).strip(); assert int(v.split(".")[0]) >= 27, v'
+      - name: Install pinned XcodeGen
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/tools
+          curl --fail --location --retry 3 "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip" --output build/tools/xcodegen.zip
+          ditto -x -k build/tools/xcodegen.zip build/tools
+          chmod +x build/tools/xcodegen/bin/xcodegen
+          echo "$GITHUB_WORKSPACE/build/tools/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Generate project
+        run: |
+          xcodegen --version
+          xcodegen generate --spec project.yml
+          xcodebuild -list -project SemiUtils.xcodeproj
+      - name: Select iOS simulator
+        run: echo "SIMULATOR_ID=$(python3 scripts/select_simulator.py)" >> "$GITHUB_ENV"
+      - name: Run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild test -project SemiUtils.xcodeproj -scheme SemiUtils -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -derivedDataPath build/DerivedData -resultBundlePath build/Tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO | tee build/tests.log
+      - name: Archive unsigned device app
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild archive -project SemiUtils.xcodeproj -scheme SemiUtils -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/SemiUtils.xcarchive \
+            -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' | tee build/archive.log
+          python3 scripts/package_ipa.py
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SemiUtils-unsigned
+          path: build/SemiUtils-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload diagnostics and rendered test attachments
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-diagnostics
+          path: |
+            build/*.log
+            build/*.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
+
+  source-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install source-check dependencies
+        run: python -m pip install --target .tools/python -r scripts/requirements-dev.txt
+      - name: Verify sources and template conversion
+        run: |
+          python scripts/check_project.py
+          python scripts/verify_conversion.py

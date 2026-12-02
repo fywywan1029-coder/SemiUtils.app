@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "blur",
+  "name": "背景模糊",
+  "nodes": [
+    {
+      "processor_name": "rounded_corner",
+      "border_radius": {
+        "vh": 2.0
+      }
+    },
+    {
+      "processor_name": "shadow",
+      "shadow_radius": {
+        "vh": 1.0
+      },
+      "shadow_color": "black"
+    },
+    {
+      "processor_name": "rich_text",
+      "text": "${camera}",
+      "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
+      "height": {
+        "vh": 3.0
+      },
+      "trim": true,
+      "color": "white"
+    },
+    {
+      "processor_name": "rich_text",
+      "text": "${parameters}",
+      "font_path": "AlibabaPuHuiTi-2-45-Light.otf",
+      "height": {
+        "vh": 3.0
+      },
+      "trim": true,
+      "color": "white"
+    },
+    {
+      "processor_name": "concat",
+      "alignment": "center",
+      "spacing": {
+        "vh": 3.0
+      },
+      "direction": "vertical",
+      "select": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "processor_name": "blur",
+      "blur_radius": {
+        "vh": 3.0
+      },
+      "sources": [
+        "source"
+      ]
+    },
+    {
+      "processor_name": "resize",
+      "scale": 2
+    },
+    {
+      "processor_name": "alignment",
+      "weights": [
+        100,
+        -100
+      ],
+      "select": [
+        5,
+        7
+      ]
+    },
+    {
+      "processor_name": "crop",
+      "width": {
+        "vw": 135.0
+      },
+      "height": {
+        "vh": 135.0
+      },
+      "offset": [
+        0,
+        {
+          "vh": -3.0
+        }
+      ]
+    }
+  ]
+}
