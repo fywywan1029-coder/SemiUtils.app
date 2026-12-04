@@ -14,8 +14,8 @@
     },
     "App/Views/ContentView.swift": {
       "before": "f461df43476eab9235f04ea395d0d6d50fadcb2e0aa15f80c4a59196cb855770",
-      "after": "bb4f9bd60d80dec7f31850fb733c224c241a52ea35e33353745f8528f977ae2e",
-      "reason": "Keep the watermark workflow, move About into a text-only bottom form entry, make the export status divider full width, and add bounded pinch, double-tap, and drag zoom to full-screen preview."
+      "after": "7112de71e801ab6f8c76ac470e2d1e400cdb348ad64866b8a087fad84c9b591c",
+      "reason": "Keep the watermark workflow, use a standard white form row for the bottom About entry, make the export status divider full width, and add bounded pinch, double-tap, and drag zoom to full-screen preview."
     }
   },
   "added_runtime_files": {

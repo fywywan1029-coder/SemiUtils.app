@@ -152,7 +152,6 @@ struct ContentView: View {
                 Button("关于") { showingAbout = true }
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
         }
