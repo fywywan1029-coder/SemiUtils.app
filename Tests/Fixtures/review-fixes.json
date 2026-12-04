@@ -14,8 +14,8 @@
     },
     "App/Views/ContentView.swift": {
       "before": "f461df43476eab9235f04ea395d0d6d50fadcb2e0aa15f80c4a59196cb855770",
-      "after": "90b91dab01d27e8de8a348cdf6e9bac61e6c8e2415426afd59292ae63b849ac1",
-      "reason": "Refresh the preview after export cancels a pending preview task."
+      "after": "2186ca5a04fe463db19a433ea76d93aa022ce4138d094392078e79ae47c53ea8",
+      "reason": "Keep the existing watermark workflow while adding full-screen preview, icon dock navigation, and the About page."
     }
   },
   "added_runtime_files": {
