@@ -23,46 +23,65 @@ struct ContentView: View {
     private var previewKey: String { "\(model.currentID?.uuidString ?? "")|\(selectedTemplate)|\(theme)|\(store.templates.count)" }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                switch selectedPage {
-                case .watermark: watermarkForm
-                case .about: AboutView()
-                }
+        TabView(selection: $selectedPage) {
+            NavigationStack {
+                watermarkForm
+                    .navigationTitle("照片水印")
+                    .navigationBarTitleDisplayMode(.inline)
             }
-            .navigationTitle(selectedPage == .watermark ? "照片水印" : "关于")
-            .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                PageDock(selection: $selectedPage)
+            .tabItem { tabItem("水印", imageName: tabImageName(for: .watermark)) }
+            .tag(AppPage.watermark)
+
+            NavigationStack {
+                AboutView()
+                    .navigationTitle("关于")
+                    .navigationBarTitleDisplayMode(.inline)
             }
-            .onAppear {
-                if !referenceFrameMigration {
-                    if selectedTemplate == "folder_timestamp" { selectedTemplate = "reference_frame" }
-                    referenceFrameMigration = true
-                }
-            }
-            .sheet(isPresented: $showingEditor) {
-                if let template {
-                    TemplateEditorView(template: template, store: store) { id in
-                        selectedTemplate = id
-                        refreshPreview()
-                    }
-                }
-            }
-            .fullScreenCover(isPresented: $showingPreview) {
-                if let image = model.preview { PreviewImageView(image: image) }
-            }
-            .alert("无法完成操作", isPresented: Binding(get: { model.error != nil || store.error != nil }, set: { if !$0 { model.error = nil; store.error = nil } })) {
-                Button("好", role: .cancel) { model.error = nil; store.error = nil }
-            } message: { Text(model.error ?? store.error ?? "未知错误") }
-            .onChange(of: pickerItems) { _, items in
-                Task { await model.importPhotos(items); refreshPreview() }
-            }
-            .onChange(of: previewKey) { refreshPreview() }
-            .task {
-                if !store.templates.contains(where: { $0.id == selectedTemplate }), let first = store.templates.first { selectedTemplate = first.id }
+            .tabItem { tabItem("关于", imageName: tabImageName(for: .about)) }
+            .tag(AppPage.about)
+        }
+        .onAppear {
+            if !referenceFrameMigration {
+                if selectedTemplate == "folder_timestamp" { selectedTemplate = "reference_frame" }
+                referenceFrameMigration = true
             }
         }
+        .sheet(isPresented: $showingEditor) {
+            if let template {
+                TemplateEditorView(template: template, store: store) { id in
+                    selectedTemplate = id
+                    refreshPreview()
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showingPreview) {
+            if let image = model.preview { PreviewImageView(image: image) }
+        }
+        .alert("无法完成操作", isPresented: Binding(get: { model.error != nil || store.error != nil }, set: { if !$0 { model.error = nil; store.error = nil } })) {
+            Button("好", role: .cancel) { model.error = nil; store.error = nil }
+        } message: { Text(model.error ?? store.error ?? "未知错误") }
+        .onChange(of: pickerItems) { _, items in
+            Task { await model.importPhotos(items); refreshPreview() }
+        }
+        .onChange(of: previewKey) { refreshPreview() }
+        .task {
+            if !store.templates.contains(where: { $0.id == selectedTemplate }), let first = store.templates.first { selectedTemplate = first.id }
+        }
+    }
+
+    private func tabImageName(for page: AppPage) -> String {
+        return switch (page, selectedPage == page) {
+        case (.watermark, true): "WatermarkTabSelected"
+        case (.watermark, false): "WatermarkTabUnselected"
+        case (.about, true): "AboutTabSelected"
+        case (.about, false): "AboutTabUnselected"
+        }
+    }
+
+    private func tabItem(_ title: String, imageName: String) -> some View {
+        Label { Text(title) } icon: { Image(imageName).renderingMode(.original) }
+            .labelStyle(.iconOnly)
+            .accessibilityLabel(title)
     }
 
     private var watermarkForm: some View {
@@ -151,47 +170,6 @@ struct ContentView: View {
     private func refreshPreview() {
         guard !busy else { return }
         model.requestPreview(template: template, theme: theme)
-    }
-}
-
-private struct PageDock: View {
-    @Binding var selection: AppPage
-
-    var body: some View {
-        HStack(spacing: 0) {
-            dockButton(.watermark, label: "水印") {
-                Image("WatermarkTab")
-                    .resizable().scaledToFit()
-            }
-            dockButton(.about, label: "关于") {
-                Image("AboutTab")
-                    .resizable().scaledToFit()
-            }
-        }
-        .padding(.horizontal, 52)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
-        .overlay(alignment: .top) { Rectangle().fill(.quaternary).frame(height: 0.5) }
-    }
-
-    private func dockButton<Icon: View>(_ page: AppPage, label: String, @ViewBuilder icon: () -> Icon) -> some View {
-        Button { selection = page } label: {
-            icon()
-                .frame(width: 30, height: 30)
-                .padding(.vertical, 4)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .background {
-                    if selection == page {
-                        RoundedRectangle(cornerRadius: 10).fill(Color.accentColor.opacity(0.12))
-                    }
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(selection == page ? .isSelected : [])
     }
 }
 

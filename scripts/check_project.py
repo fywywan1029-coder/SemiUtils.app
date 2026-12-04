@@ -17,6 +17,7 @@ if (ROOT / ".tools" / "python").exists():
 sys.dont_write_bytecode = True
 
 import yaml
+import numpy as np
 from PIL import Image
 from tree_sitter import Language, Parser
 import tree_sitter_swift
@@ -93,6 +94,34 @@ def check():
         assert (ROOT / source["path"]).exists(), source
     for font in target["info"]["properties"]["UIAppFonts"]:
         assert (REFERENCE / "config" / font).is_file(), font
+    checks += 1
+    icon = Image.open(ROOT / "App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+    assert icon.size == (1024, 1024)
+    for source in ["watermark.png", "about.png"]:
+        assert Image.open(ROOT / "branding" / source).size == (1254, 1254)
+    tab_assets = {
+        "WatermarkTabSelected": ("watermark-selected.png", True),
+        "WatermarkTabUnselected": ("watermark-unselected.png", False),
+        "AboutTabSelected": ("about-selected.png", True),
+        "AboutTabUnselected": ("about-unselected.png", False),
+    }
+    for name, (filename, selected) in tab_assets.items():
+        folder = ROOT / "App/Resources/Assets.xcassets" / f"{name}.imageset"
+        contents = json.loads((folder / "Contents.json").read_text(encoding="utf-8"))
+        assert contents["properties"]["template-rendering-intent"] == "original"
+        assert contents["images"][0]["filename"] == filename
+        pixels = np.asarray(Image.open(folder / filename).convert("RGBA"))
+        visible = pixels[pixels[:, :, 3] > 64]
+        assert len(visible) > 100
+        if selected:
+            assert np.count_nonzero(visible[:, 2] > visible[:, 0] * 1.5) > len(visible) * 0.8
+        else:
+            assert np.count_nonzero(np.min(visible[:, :3], axis=1) > 245) > len(visible) * 0.98
+    checks += len(tab_assets) + 1
+    tab_view = (ROOT / "App/Views/ContentView.swift").read_text(encoding="utf-8")
+    assert "TabView(selection: $selectedPage)" in tab_view
+    assert ".labelStyle(.iconOnly)" in tab_view and ".renderingMode(.original)" in tab_view
+    assert ".safeAreaInset(edge: .bottom" not in tab_view and "PageDock" not in tab_view
     checks += 1
     workflow = yaml.load((ROOT / ".github/workflows/ios.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
     assert "workflow_dispatch" in workflow["on"]

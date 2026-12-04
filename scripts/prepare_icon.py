@@ -10,7 +10,7 @@ from PIL import Image
 
 folder = ROOT / "App/Resources/Assets.xcassets/AppIcon.appiconset"
 folder.mkdir(parents=True, exist_ok=True)
-original = Image.open(ROOT / "App/Resources/Assets.xcassets/WatermarkTab.imageset/watermark.png").convert("RGB")
+original = Image.open(ROOT / "branding/watermark.png").convert("RGB")
 original = original.resize((1024, 1024), Image.Resampling.LANCZOS)
 original.save(folder / "AppIcon.png")
 (folder / "Contents.json").write_text(json.dumps({

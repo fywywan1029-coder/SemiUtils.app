@@ -14,8 +14,8 @@
     },
     "App/Views/ContentView.swift": {
       "before": "f461df43476eab9235f04ea395d0d6d50fadcb2e0aa15f80c4a59196cb855770",
-      "after": "2186ca5a04fe463db19a433ea76d93aa022ce4138d094392078e79ae47c53ea8",
-      "reason": "Keep the existing watermark workflow while adding full-screen preview, icon dock navigation, and the About page."
+      "after": "99dc146cf8b732fb93faa488d301877005490331134ed51e97e82a92e81eb10c",
+      "reason": "Keep the existing watermark workflow while adding full-screen preview, native liquid-glass tab navigation with original-color selected and white unselected icons, and the About page."
     }
   },
   "added_runtime_files": {
