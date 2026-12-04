@@ -10,10 +10,11 @@ from functools import wraps
 from pathlib import Path
 
 from PIL import Image
-from jinja2 import Template
+from jinja2 import Environment, Template
 
 from core.configs import templates_dir
-from core.jinja2renders import vh, vw, auto_logo
+from core.jinja2renders import (vh, vw, vmin, auto_logo, fmt_focal, fmt_aperture,
+                                fmt_shutter, fmt_date)
 from core.logger import logger
 
 if platform.system() == 'Windows':
@@ -51,6 +52,9 @@ def get_exif(path) -> dict:
             # 将键中的空格移除
             key = re.sub(r'\s+', '', key)
             key = re.sub(r'/', '', key)
+            # ExifTool 末尾的 Composite FocalLength 会带 "(35 mm equivalent: ...)"，避免覆盖主焦距标签
+            if key == 'FocalLength' and key in exif_dict and 'equivalent' in value.lower():
+                continue
             # 将键值对添加到字典中
             exif_dict[key] = value
         for key, value in exif_dict.items():
@@ -180,11 +184,16 @@ def get_template(template_name: str) -> Template:
     template_path = get_template_path(template_name)
     with open(template_path, encoding='utf-8') as f:
         template_str = f.read()
-    template = Template(template_str)
-    template.globals['vh'] = vh
-    template.globals['vw'] = vw
-    template.globals['auto_logo'] = auto_logo
-    return template
+    environment = Environment()
+    environment.globals['vh'] = vh
+    environment.globals['vw'] = vw
+    environment.globals['vmin'] = vmin
+    environment.globals['auto_logo'] = auto_logo
+    environment.filters['fmt_focal'] = fmt_focal
+    environment.filters['fmt_aperture'] = fmt_aperture
+    environment.filters['fmt_shutter'] = fmt_shutter
+    environment.filters['fmt_date'] = fmt_date
+    return environment.from_string(template_str)
 
 
 def get_template_content(template_name: str) -> str:

@@ -1,7 +1,8 @@
 import json
 import re
 from abc import ABC
-from typing import Tuple
+from pathlib import Path
+from typing import Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -244,18 +245,36 @@ class MarginWithRatioFilter(FilterProcessor):
         return "margin_with_ratio"
 
 
+def _load_logo(path: Optional[str]) -> Optional[Image.Image]:
+    """安全加载品牌 Logo，路径无效或为空时返回 None。"""
+    if not path or path == "None":
+        return None
+    logo_path = Path(path)
+    if not logo_path.is_file():
+        return None
+    return Image.open(logo_path).convert('RGBA')
+
+
+def _resize_by_height(image: Image.Image, target_height: int) -> Image.Image:
+    """按目标高度等比例缩放图片，避免非正方形 Logo 被拉伸变形。"""
+    target_height = max(1, int(target_height))
+    target_width = max(1, int(round(image.width * target_height / image.height)))
+    return image.resize((target_width, target_height), Image.Resampling.LANCZOS)
+
+
 class WatermarkFilter(FilterProcessor):
     def process(self, ctx: PipelineContext):
         img = ctx.get_buffer()[0]
         color = ctx.get("color", "white")
         delimiter_color = ctx.get("delimiter_color", "black")
-        delimiter_width = ctx.getint("delimiter_width", int(img.width * .003))
+        delimiter_width = max(1, ctx.getint("delimiter_width", int(img.width * .003)))
         left_margin = ctx.getint("left_margin", 0)
         right_margin = ctx.getint("right_margin", 0)
         top_margin = ctx.getint("top_margin", 0)
         bottom_margin = ctx.getint("bottom_margin", int(img.height * .12))
         middle_spacing = ctx.getint("middle_spacing", int(bottom_margin * .05))
         right_alignment = ctx.getenum("right_alignment", Alignment.RIGHT, Alignment)
+        logo_scale = float(ctx.get("logo_scale", 1.0))
 
         for t_s in [ctx.get("left_top"), ctx.get("left_bottom"), ctx.get("right_top"), ctx.get("right_bottom")]:
             if "height" not in t_s:
@@ -266,14 +285,14 @@ class WatermarkFilter(FilterProcessor):
         right_top = start_process([ctx.get("right_top")])
         right_bottom = start_process([ctx.get("right_bottom")])
 
-        left_logo = Image.open(ctx.get("left_logo")).convert('RGBA') if ctx.get("left_logo") else None
-        right_logo = Image.open(ctx.get("right_logo")).convert('RGBA') if ctx.get("right_logo") else None
-        center_logo = Image.open(ctx.get("center_logo")).convert('RGBA') if ctx.get("center_logo") else None
+        left_logo = _load_logo(ctx.get("left_logo"))
+        right_logo = _load_logo(ctx.get("right_logo"))
+        center_logo = _load_logo(ctx.get("center_logo"))
         center_logo_height = ctx.getint("center_logo_height")
 
         canvas_width = img.width + left_margin + right_margin
         canvas_height = img.height + top_margin + bottom_margin
-        common_spacing = int(.02 * canvas_width)
+        common_spacing = max(1, int(.02 * canvas_width))
 
         # 新建画布
         canvas = Image.new("RGBA", (canvas_width, canvas_height), color)
@@ -284,81 +303,82 @@ class WatermarkFilter(FilterProcessor):
         # 左图标处理
         left_logo_width = 0
         if left_logo:
-            logo_size = canvas_height - footer_start_y
-            # 缩放图标以适应底部高度 (正方形)
-            left_logo = left_logo.resize((logo_size, logo_size), Image.Resampling.LANCZOS)
-            canvas.paste(left_logo, (left_margin, footer_start_y), mask=left_logo if left_logo.mode == 'RGBA' else None)
-            left_logo_width = logo_size
+            left_logo = _resize_by_height(left_logo, canvas_height - footer_start_y)
+            canvas.paste(left_logo, (left_margin, footer_start_y), mask=left_logo)
+            left_logo_width = left_logo.width
 
         if center_logo:
             logo_height = center_logo_height if center_logo_height else canvas_height - footer_start_y
-            resize_ctx = PipelineContext({
-                'buffer': [center_logo],
-                'height': logo_height
-            })
-            ResizeFilter().process(resize_ctx)
-            center_logo = resize_ctx.get_buffer()[0]
+            center_logo = _resize_by_height(center_logo, logo_height)
             center_x = (canvas.width - center_logo.width) // 2
             center_y = footer_start_y + ((canvas.height - footer_start_y) - center_logo.height) // 2
-            canvas.paste(center_logo, (center_x, center_y), mask=center_logo if center_logo.mode == 'RGBA' else None)
+            canvas.paste(center_logo, (center_x, center_y), mask=center_logo)
 
-        # 文本处理
+        # 预先按元素高度等比计算右侧 Logo 尺寸
         elem_height = max(left_top.height + left_bottom.height, right_top.height + right_bottom.height) + middle_spacing
-        # 计算文本块距离底部边缘的留白，使其在 bottom_margin 区域内垂直居中
+        if right_logo:
+            right_logo = _resize_by_height(right_logo, int(elem_height * logo_scale))
+
+        # 防横向重叠保护：在竖屏或超长镜头名称导致左右内容放不下时等比微缩
+        available_width = canvas_width - left_margin - right_margin - left_logo_width
+        left_text_w = max(left_top.width, left_bottom.width)
+        right_text_w = max(right_top.width, right_bottom.width)
+        right_logo_w = (right_logo.width + 2 * common_spacing + delimiter_width) if right_logo else 0
+        total_needed = common_spacing + left_text_w + common_spacing + right_logo_w + right_text_w + common_spacing
+        if available_width > 0 and total_needed > available_width:
+            fit_scale = max(0.35, available_width / total_needed)
+            left_top = _resize_by_height(left_top, int(left_top.height * fit_scale))
+            left_bottom = _resize_by_height(left_bottom, int(left_bottom.height * fit_scale))
+            right_top = _resize_by_height(right_top, int(right_top.height * fit_scale))
+            right_bottom = _resize_by_height(right_bottom, int(right_bottom.height * fit_scale))
+            if right_logo:
+                right_logo = _resize_by_height(right_logo, int(right_logo.height * fit_scale))
+            middle_spacing = max(1, int(middle_spacing * fit_scale))
+            common_spacing = max(1, int(common_spacing * fit_scale))
+            elem_height = max(left_top.height + left_bottom.height, right_top.height + right_bottom.height) + middle_spacing
+
+        # 文本处理：计算文本块距离底部边缘的留白，使其在 bottom_margin 区域内垂直居中
         elem_margin = int((bottom_margin - elem_height) / 2)
         # PIL 坐标原点在左上角。
         l_x = left_margin + left_logo_width + common_spacing
 
-        # 右侧文本 X 坐标基准 (右对齐)
-        # 右侧内容的右边界 = canvas_width - right_margin - right_logo_width
+        # 右侧文本 X 坐标基准
         right_content_end_x = canvas_width - right_margin
         # --- 左上 (Left Top) ---
-        # 距离下边缘: elem_margin + left_bottom.height + middle_spacing + left_top.height
         bottom_dist_lt = elem_margin + left_bottom.height + middle_spacing + left_top.height
         lt_y = canvas_height - bottom_dist_lt
 
         # --- 左下 (Left Bottom) ---
-        # 距离下边缘: elem_margin + left_bottom.height
         bottom_dist_lb = elem_margin + left_bottom.height
         lb_y = canvas_height - bottom_dist_lb
 
         # --- 右上 (Right Top) ---
-        # 规则：右上和左上是“底部对齐”。
-        # 左上图片的底部 Y 坐标 = lt_y + left_top.height
-        # 右上 Y = 左上底部 Y - 右上高度
         rt_y = (lt_y + left_top.height) - right_top.height
-        rt_x = right_content_end_x - right_top.width - common_spacing  # 右对齐计算
+        rt_x = right_content_end_x - right_top.width - common_spacing
         # --- 右下 (Right Bottom) ---
-        # 规则：右下和左下是“底部对齐”。
-        # 左下图片的底部 Y 坐标 = lb_y + left_bottom.height
-        # 右下 Y = 左下底部 Y - 右下高度
         rb_y = (lb_y + left_bottom.height) - right_bottom.height
-        rb_x = right_content_end_x - right_bottom.width - common_spacing  # 右对齐计算
+        rb_x = right_content_end_x - right_bottom.width - common_spacing
         if Alignment.LEFT == right_alignment:
             rt_x = rb_x = min(rt_x, rb_x)
 
         # 6. 绘制文本元素
-        # 使用 mask 确保透明背景的文字能正确叠加
         canvas.paste(left_top, (l_x, lt_y), mask=left_top if left_top.mode == 'RGBA' else None)
         canvas.paste(left_bottom, (l_x, lb_y), mask=left_bottom if left_bottom.mode == 'RGBA' else None)
         canvas.paste(right_top, (rt_x, rt_y), mask=right_top if right_top.mode == 'RGBA' else None)
         canvas.paste(right_bottom, (rb_x, rb_y), mask=right_bottom if right_bottom.mode == 'RGBA' else None)
 
-        # 右图标处理 (逻辑类推：放置在右边距内侧)
+        # 右图标处理 (放置在分割线左侧，保持原始宽高比)
         if right_logo:
-            # 先画一条分割线
-            logo_size = elem_height
-            delimiter = Image.new("RGBA", (delimiter_width, int(logo_size * 1.1)), delimiter_color)
+            delimiter_h = max(1, int(elem_height * 1.1))
+            delimiter = Image.new("RGBA", (delimiter_width, delimiter_h), delimiter_color)
             delimiter_x = canvas_width - right_margin - max(right_top.width,
                                                             right_bottom.width) - 2 * common_spacing - delimiter.width
-            delimiter_y = int(footer_start_y + elem_margin - logo_size * .05)
+            delimiter_y = int(footer_start_y + elem_margin - elem_height * .05)
             canvas.paste(delimiter, (delimiter_x, delimiter_y), mask=delimiter)
 
-            right_logo = right_logo.resize((logo_size, logo_size), Image.Resampling.LANCZOS)
-            right_logo_x = delimiter_x - common_spacing - logo_size
-            right_logo_y = footer_start_y + elem_margin
-            canvas.paste(right_logo, (right_logo_x, right_logo_y),
-                         mask=right_logo if right_logo.mode == 'RGBA' else None)
+            right_logo_x = delimiter_x - common_spacing - right_logo.width
+            right_logo_y = footer_start_y + elem_margin + (elem_height - right_logo.height) // 2
+            canvas.paste(right_logo, (right_logo_x, right_logo_y), mask=right_logo)
 
         # 7. 返回结果
         ctx.update_buffer([canvas]).save_buffer(self.name()).success()
@@ -398,6 +418,9 @@ class RoundedCornerFilter(FilterProcessor):
 
         buffer = []
         for img in ctx.get_buffer():
+            if radius <= 0:
+                buffer.append(img)
+                continue
             if img.mode != 'RGBA':
                 img = img.convert('RGBA')
 

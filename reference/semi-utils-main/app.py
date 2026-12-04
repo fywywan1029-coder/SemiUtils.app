@@ -6,6 +6,7 @@ import queue
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+from PIL import Image
 from flask import render_template, jsonify, request, send_file, Flask, Response, stream_with_context
 
 from core import CONFIG_PATH
@@ -193,9 +194,17 @@ def handle_process():
                 return False, True, None
 
             _input_path = Path(input_path)
+            exif = get_exif(input_path)
+            # 读取经 EXIF 方向校正后的实际图像宽高，避免竖拍旋转或无 EXIF 尺寸的图片比例失真
+            with Image.open(input_path) as _im:
+                actual_w, actual_h = _im.size
+                if _im.getexif().get(274) in {5, 6, 7, 8}:
+                    actual_w, actual_h = actual_h, actual_w
+            exif['ImageWidth'] = str(actual_w)
+            exif['ImageHeight'] = str(actual_h)
             # 开始处理
             context = {
-                'exif': get_exif(input_path),
+                'exif': exif,
                 'filename': _input_path.stem,
                 'file_dir': str(_input_path.parent.absolute()).replace('\\', '/'),
                 'file_path': str(_input_path).replace('\\', '/'),
