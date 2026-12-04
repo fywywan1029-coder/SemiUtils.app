@@ -1,6 +1,6 @@
 # 实施状态
 
-2026-12-04 新增预览全屏查看、双页面图标 Dock、“关于”页及项目 README 使用说明。提交 `eab6e76` 的 [Actions 47330157293](https://github.com/fywywan1029-coder/SemiUtils.app/actions/runs/47330157293) 已成功：XCTest、Release 归档、未签名 IPA 上传和源码检查均通过。已下载核验 IPA，SHA-256 为 `85d7430684b6f218acaf867e5420021723f2f5cda3444efd08420e20a7deb3f9`；完整记录见 [CI-20261204.md](CI-20261204.md)。真机界面与水印效果仍待安装新构建后确认。
+2026-12-04 最新提交 `4087e9d` 将页面切换改为 iOS 原生液态玻璃标签栏：只显示两个图标，选中页显示原色、未选中页显示白色。其 [Actions 47338545379](https://github.com/fywywan1029-coder/SemiUtils.app/actions/runs/47338545379) 已成功完成 XCTest、Release 归档、未签名 IPA 上传和源码检查。已下载并验证最新 IPA，文件位于 `outputs/cloud/47338545379/SemiUtils-unsigned.ipa`，SHA-256 为 `027c5595d032b10efe5dda13dee923ef15c4d557cd91a202f2c6826cf5e1465a`；完整记录见 [CI-20261204.md](CI-20261204.md)。真机界面与水印效果仍待安装新构建后确认。
 
 当前实现包括可视化模板编辑器、全部用户修改版桌面模板/公共修复的原生迁移和桌面对照基准，详见 [DESKTOP-PARITY.md](DESKTOP-PARITY.md)、[REVIEW-20261204.md](REVIEW-20261204.md)。本次只调整页面交互、品牌资源及说明文档，没有改动渲染器、处理管线或模板解析。
 
