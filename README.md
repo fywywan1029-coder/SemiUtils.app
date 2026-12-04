@@ -42,6 +42,8 @@ PNG 使用无损输出；JPEG/HEIF 等格式按输入类型和系统 ImageIO 能
 
 推送到 `main`/`master`、创建 Pull Request 或手动运行工作流都会触发 CI。工作流在 Xcode 27 macOS Runner 上检查工具链，使用 XcodeGen 2.44.1 生成工程，运行 iOS 模拟器 XCTest，通过后执行 Release 真机归档并上传未签名 IPA。源码检查还会验证模板转换、原始资源快照和打包结构。IPA 构建产物保留 14 天。
 
+最近一次成功构建、IPA 摘要和校验记录见 [`docs/CI-20261204.md`](docs/CI-20261204.md)；当前应用状态见 [`docs/STATUS.md`](docs/STATUS.md)。
+
 ### Windows 本地源码检查
 
 需要 Python 3.14。下列命令检查模板、资源、Swift 语法和 IPA 打包脚本，不会代替 Xcode 的类型检查或模拟器测试：
