@@ -26,15 +26,20 @@ final class TemplateEditorTests: XCTestCase {
 
     @MainActor func testOneOptionEditChangesOnlyThatLeafInEveryBuiltin() throws {
         let files = try templates
+        XCTAssertEqual(files.count, 8)
         for file in files {
             let draft = try TemplateEditorDraft(data: Data(contentsOf: file))
             var before = leaves(draft.root)
             let selected = try XCTUnwrap(before.keys.sorted { $0.description < $1.description }.first { path in
                 guard path.first == .key("nodes"), let last = path.last else { return false }
-                return [.key("color"), .key("shadow_color"), .key("delimiter_color")].contains(last)
+                // Logo 居中模板沿用默认颜色，选择它实际保存的 Logo 参数。
+                return [.key("color"), .key("shadow_color"), .key("delimiter_color"), .key("center_logo")].contains(last)
+                    && draft.value(path)?.string != nil
             }, file.lastPathComponent)
-            draft.set(.string("#12345678"), at: selected)
-            before[selected] = "\"#12345678\""
+            let replacement = TemplateJSON.string(selected.last == .key("center_logo") ? "sony.png" : "#12345678")
+            XCTAssertNotEqual(draft.value(selected)?.serialized, replacement.serialized, file.lastPathComponent)
+            XCTAssertTrue(draft.set(replacement, at: selected), file.lastPathComponent)
+            before[selected] = replacement.serialized
             let saved = try draft.dataForSaving()
             XCTAssertEqual(leaves(try TemplateJSON(data: saved)), before, file.lastPathComponent)
             XCTAssertNoThrow(try TemplateDocument.decode(saved))
