@@ -18,4 +18,4 @@ original.save(folder / "AppIcon.png")
     "info": {"author": "xcode", "version": 1}
 }, indent=2)+"\n", encoding="utf-8")
 (folder.parent / "Contents.json").write_text('{"info":{"author":"xcode","version":1}}\n', encoding="utf-8")
-print("Prepared AppIcon from the WatermarkTab brand image.")
+print("Prepared AppIcon from the user-provided watermark image.")

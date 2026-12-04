@@ -10,7 +10,7 @@ SemiUtils 是一个个人使用的 iOS 照片水印应用，将仓库内用户�
 - 支持原有滤镜、模糊、阴影、边距、拼接和相机 Logo 等渲染配置，复用原项目字体与 Logo 资源。
 - 调节输出质量并批量保存成片到系统照片图库；保留原项目对应的图像编码和 EXIF 读取处理行为。
 - 以“主题名称”替代桌面环境依赖的父文件夹名；不读取照片所属相簿来充当文件夹名。
-- 使用 iOS 原生标签栏在“水印”和“关于”两页间切换，显示系统液态玻璃标签栏；只显示图标，当前页使用原色图案，未选中页使用白色图案。
+- 在水印页底部提供纯文字“关于”入口，点按后进入开源与许可说明页面。
 - 关于页列出原项目与本项目源码入口及许可说明。
 
 ## 使用方法
@@ -62,7 +62,7 @@ python scripts/verify_conversion.py
 ```text
 App/                       SwiftUI 页面、模型、照片 I/O 与原生渲染器
 App/Resources/Templates/   转换后的内置模板
-App/Resources/Assets.xcassets/ 应用图标及原生标签栏图标状态资源
+App/Resources/Assets.xcassets/ 应用图标资源
 branding/                   两张用户提供的原始品牌图
 reference/semi-utils-main/ 用户修改版桌面项目、字体、Logo 和许可证
 Tests/                     XCTest、桌面对照图与迁移基准

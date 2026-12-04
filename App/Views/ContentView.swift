@@ -1,18 +1,13 @@
 import PhotosUI
 import SwiftUI
 
-private enum AppPage: Hashable {
-    case watermark
-    case about
-}
-
 struct ContentView: View {
     @State private var store = TemplateStore()
     @State private var model = EditorModel()
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showingEditor = false
     @State private var showingPreview = false
-    @State private var selectedPage: AppPage = .watermark
+    @State private var showingAbout = false
     @AppStorage("selectedTemplate") private var selectedTemplate = "reference_frame"
     @AppStorage("referenceFrameMigration") private var referenceFrameMigration = false
     @AppStorage("outputQuality") private var quality = 60.0
@@ -23,22 +18,15 @@ struct ContentView: View {
     private var previewKey: String { "\(model.currentID?.uuidString ?? "")|\(selectedTemplate)|\(theme)|\(store.templates.count)" }
 
     var body: some View {
-        TabView(selection: $selectedPage) {
-            NavigationStack {
-                watermarkForm
-                    .navigationTitle("照片水印")
-                    .navigationBarTitleDisplayMode(.inline)
+        NavigationStack {
+            watermarkForm
+                .navigationTitle("照片水印")
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationDestination(isPresented: $showingAbout) {
+                    AboutView()
+                        .navigationTitle("关于")
+                        .navigationBarTitleDisplayMode(.inline)
             }
-            .tabItem { tabItem("水印", imageName: tabImageName(for: .watermark)) }
-            .tag(AppPage.watermark)
-
-            NavigationStack {
-                AboutView()
-                    .navigationTitle("关于")
-                    .navigationBarTitleDisplayMode(.inline)
-            }
-            .tabItem { tabItem("关于", imageName: tabImageName(for: .about)) }
-            .tag(AppPage.about)
         }
         .onAppear {
             if !referenceFrameMigration {
@@ -67,21 +55,6 @@ struct ContentView: View {
         .task {
             if !store.templates.contains(where: { $0.id == selectedTemplate }), let first = store.templates.first { selectedTemplate = first.id }
         }
-    }
-
-    private func tabImageName(for page: AppPage) -> String {
-        return switch (page, selectedPage == page) {
-        case (.watermark, true): "WatermarkTabSelected"
-        case (.watermark, false): "WatermarkTabUnselected"
-        case (.about, true): "AboutTabSelected"
-        case (.about, false): "AboutTabUnselected"
-        }
-    }
-
-    private func tabItem(_ title: String, imageName: String) -> some View {
-        Label { Text(title) } icon: { Image(imageName).renderingMode(.original) }
-            .labelStyle(.iconOnly)
-            .accessibilityLabel(title)
     }
 
     private var watermarkForm: some View {
@@ -140,29 +113,47 @@ struct ContentView: View {
             }
             .disabled(busy)
             Section {
-                Button {
-                    guard let template else { return }
-                    Task {
-                        await model.export(template: template, theme: theme, quality: Int(quality))
-                        refreshPreview()
+                VStack(spacing: 0) {
+                    Button {
+                        guard let template else { return }
+                        Task {
+                            await model.export(template: template, theme: theme, quality: Int(quality))
+                            refreshPreview()
+                        }
+                    } label: {
+                        Label("处理并保存 \(model.photos.count) 张", systemImage: "square.and.arrow.down")
+                            .frame(maxWidth: .infinity)
                     }
-                } label: {
-                    Label("处理并保存 \(model.photos.count) 张", systemImage: "square.and.arrow.down")
-                        .frame(maxWidth: .infinity)
-                }
-                .disabled(busy || model.photos.isEmpty || template == nil)
-                if model.importing { ProgressView(model.status) }
-                else if model.exporting {
-                    ProgressView(value: Double(model.completed), total: Double(max(1, model.photos.count)))
-                    Text(model.status).font(.footnote)
-                } else if !model.status.isEmpty { Text(model.status).font(.footnote).foregroundStyle(.secondary) }
-                if !model.failures.isEmpty {
-                    DisclosureGroup("失败详情（\(model.failures.count)）") {
-                        ForEach(Array(model.failures.enumerated()), id: \.offset) { _, failure in Text(failure).font(.footnote) }
+                    .disabled(busy || model.photos.isEmpty || template == nil)
+
+                    if model.importing || model.exporting || !model.status.isEmpty || !model.failures.isEmpty {
+                        Divider().padding(.vertical, 12)
+                    }
+
+                    if model.importing { ProgressView(model.status) }
+                    else if model.exporting {
+                        ProgressView(value: Double(model.completed), total: Double(max(1, model.photos.count)))
+                        Text(model.status).font(.footnote)
+                    } else if !model.status.isEmpty {
+                        Text(model.status).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if !model.failures.isEmpty {
+                        DisclosureGroup("失败详情（\(model.failures.count)）") {
+                            ForEach(Array(model.failures.enumerated()), id: \.offset) { _, failure in Text(failure).font(.footnote) }
+                        }
                     }
                 }
+                .frame(maxWidth: .infinity)
+                .listRowSeparator(.hidden)
             } footer: {
                 Text("保存为相册中的新照片。PNG 无损保存；输出不主动复制原始 EXIF 和定位信息。")
+            }
+            Section {
+                Button("关于") { showingAbout = true }
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
         }
     }
@@ -176,27 +167,90 @@ struct ContentView: View {
 private struct PreviewImageView: View {
     let image: Raster
     @Environment(\.dismiss) private var dismiss
+    @State private var scale: CGFloat = 1
+    @State private var baseScale: CGFloat = 1
+    @State private var offset = CGSize.zero
+    @State private var baseOffset = CGSize.zero
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            Color.black.ignoresSafeArea()
-            Image(decorative: image.image, scale: 1)
-                .resizable().scaledToFit()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.horizontal, 12)
-                .accessibilityLabel("水印成片大图")
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(.ultraThinMaterial, in: Circle())
+        GeometryReader { geometry in
+            ZStack(alignment: .topTrailing) {
+                Color.black.ignoresSafeArea()
+                Image(decorative: image.image, scale: 1)
+                    .resizable().scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, 12)
+                    .scaleEffect(scale)
+                    .offset(offset)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        MagnifyGesture()
+                            .onChanged { value in
+                                scale = min(max(baseScale * value.magnification, 1), 6)
+                                offset = clamped(offset, scale: scale, in: geometry.size)
+                            }
+                            .onEnded { _ in
+                                baseScale = scale
+                                if scale == 1 {
+                                    offset = .zero
+                                    baseOffset = .zero
+                                } else {
+                                    baseOffset = offset
+                                }
+                            }
+                    )
+                    .simultaneousGesture(
+                        DragGesture()
+                            .onChanged { value in
+                                guard scale > 1 else { return }
+                                offset = clamped(
+                                    CGSize(width: baseOffset.width + value.translation.width,
+                                           height: baseOffset.height + value.translation.height),
+                                    scale: scale,
+                                    in: geometry.size
+                                )
+                            }
+                            .onEnded { _ in baseOffset = offset }
+                    )
+                    .onTapGesture(count: 2) { toggleZoom(in: geometry.size) }
+                    .accessibilityLabel("水印成片大图")
+                    .accessibilityHint("双指捏合或双击缩放；放大后可拖动查看")
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 40, height: 40)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 12)
+                .padding(.trailing, 16)
+                .accessibilityLabel("关闭大图")
             }
-            .buttonStyle(.plain)
-            .padding(.top, 12)
-            .padding(.trailing, 16)
-            .accessibilityLabel("关闭大图")
         }
         .statusBarHidden()
+    }
+
+    private func toggleZoom(in container: CGSize) {
+        if scale > 1 {
+            scale = 1
+            baseScale = 1
+            offset = .zero
+            baseOffset = .zero
+        } else {
+            scale = 2.5
+            baseScale = 2.5
+            offset = clamped(offset, scale: scale, in: container)
+        }
+    }
+
+    private func clamped(_ proposed: CGSize, scale: CGFloat, in container: CGSize) -> CGSize {
+        let contentWidth = max(1, container.width - 24)
+        let fit = min(contentWidth / CGFloat(image.width), container.height / CGFloat(image.height))
+        let rendered = CGSize(width: CGFloat(image.width) * fit, height: CGFloat(image.height) * fit)
+        let maxX = max(0, rendered.width * (scale - 1) / 2)
+        let maxY = max(0, rendered.height * (scale - 1) / 2)
+        return CGSize(width: min(max(proposed.width, -maxX), maxX),
+                      height: min(max(proposed.height, -maxY), maxY))
     }
 }

@@ -14,8 +14,8 @@
     },
     "App/Views/ContentView.swift": {
       "before": "f461df43476eab9235f04ea395d0d6d50fadcb2e0aa15f80c4a59196cb855770",
-      "after": "99dc146cf8b732fb93faa488d301877005490331134ed51e97e82a92e81eb10c",
-      "reason": "Keep the existing watermark workflow while adding full-screen preview, native liquid-glass tab navigation with original-color selected and white unselected icons, and the About page."
+      "after": "bb4f9bd60d80dec7f31850fb733c224c241a52ea35e33353745f8528f977ae2e",
+      "reason": "Keep the watermark workflow, move About into a text-only bottom form entry, make the export status divider full width, and add bounded pinch, double-tap, and drag zoom to full-screen preview."
     }
   },
   "added_runtime_files": {
