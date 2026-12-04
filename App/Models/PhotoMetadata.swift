@@ -6,6 +6,8 @@ struct PhotoMetadata: Sendable {
     let rawHeight: Int
     let orientation: Int32
     let values: [String: String]
+    var orientedWidth: Int { (5...8).contains(orientation) ? rawHeight : rawWidth }
+    var orientedHeight: Int { (5...8).contains(orientation) ? rawWidth : rawHeight }
 
     init(properties: [CFString: Any]) {
         let tiff = properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any] ?? [:]
@@ -16,26 +18,33 @@ struct PhotoMetadata: Sendable {
         var fields: [String: String] = [:]
         func string(_ value: Any?) -> String? {
             guard let value else { return nil }
-            let text = String(describing: value).trimmingCharacters(in: .whitespacesAndNewlines)
+            let text = String(describing: value).unicodeScalars.filter { $0.isASCII }.map { String($0) }.joined()
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             return text.isEmpty ? nil : text
         }
         func put(_ name: String, _ value: Any?) { fields[name] = string(value) }
         put("Make", tiff[kCGImagePropertyTIFFMake])
         put("CameraModelName", tiff[kCGImagePropertyTIFFModel])
         put("LensModel", exif[kCGImagePropertyExifLensModel])
+        if fields["LensModel"] == nil,
+           let auxiliary = properties[kCGImagePropertyExifAuxDictionary] as? [CFString: Any] {
+            put("LensModel", auxiliary[kCGImagePropertyExifAuxLensModel])
+        }
         if let focal = exif[kCGImagePropertyExifFocalLength] as? NSNumber, focal.doubleValue > 0 {
             fields["FocalLength"] = Self.decimal(focal.doubleValue)
         }
         if let focal = exif[kCGImagePropertyExifFocalLenIn35mmFilm] as? NSNumber, focal.doubleValue > 0 {
-            fields["FocalLengthIn35mmFormat"] = Self.decimal(focal.doubleValue, minimum: 1) + " mm"
+            // EXIF 的 35mm 焦距是整数标签；ExifTool 不会补 .0。
+            fields["FocalLengthIn35mmFormat"] = String(focal.intValue) + " mm"
         }
         if let fNumber = exif[kCGImagePropertyExifFNumber] as? NSNumber {
-            fields["FNumber"] = Self.decimal(fNumber.doubleValue)
+            fields["FNumber"] = DesktopMetadataFormat.fNumber(fNumber.doubleValue)
         } else if let aperture = exif[kCGImagePropertyExifApertureValue] as? NSNumber {
-            fields["FNumber"] = Self.decimal(pow(2, aperture.doubleValue / 2))
+            fields["FNumber"] = DesktopMetadataFormat.fNumber(pow(2, aperture.doubleValue / 2))
         }
         if let seconds = exif[kCGImagePropertyExifExposureTime] as? NSNumber {
             fields["ShutterSpeed"] = Self.shutter(seconds.doubleValue)
+            fields["ExposureTime"] = Self.shutter(seconds.doubleValue)
         } else if let apex = exif[kCGImagePropertyExifShutterSpeedValue] as? NSNumber {
             fields["ShutterSpeedValue"] = Self.shutter(pow(2, -apex.doubleValue))
         }
@@ -45,8 +54,8 @@ struct PhotoMetadata: Sendable {
         fields["DateTimeOriginal"] = Self.date(string(exif[kCGImagePropertyExifDateTimeOriginal]))
         fields["CreateDate"] = Self.date(string(exif[kCGImagePropertyExifDateTimeDigitized]))
         fields["DateTimeCreated"] = Self.date(string(tiff[kCGImagePropertyTIFFDateTime]))
-        fields["ImageWidth"] = String(rawWidth)
-        fields["ImageHeight"] = String(rawHeight)
+        fields["ImageWidth"] = String((5...8).contains(orientation) ? rawHeight : rawWidth)
+        fields["ImageHeight"] = String((5...8).contains(orientation) ? rawWidth : rawHeight)
         values = fields
     }
 
@@ -70,7 +79,10 @@ struct PhotoMetadata: Sendable {
 
     static func shutter(_ seconds: Double) -> String {
         guard seconds.isFinite, seconds > 0 else { return "-" }
-        if seconds < 0.25 { return "1/\(Int((1 / seconds).rounded()))" }
+        if seconds < 0.25001 {
+            guard let denominator = Int(exactly: (0.5 + 1 / seconds).rounded(.towardZero)) else { return "-" }
+            return "1/\(denominator)"
+        }
         return decimal(seconds)
     }
 
@@ -104,7 +116,20 @@ struct PhotoMetadata: Sendable {
             value.contains(".") ? value : value + ".0"
         } ?? "-"
         let shutter = values["ShutterSpeed"] ?? values["ShutterSpeedValue"] ?? "-"
+        func first(_ keys: [String], fallback: String = "-") -> String {
+            keys.compactMap { values[$0] }.first { !$0.isEmpty } ?? fallback
+        }
+        let desktopParameters = [
+            DesktopMetadataFormat.focal(first(["FocalLength", "FocalLengthIn35mmFormat"])),
+            DesktopMetadataFormat.aperture(first(["FNumber", "ApertureValue", "AperatureValue"])),
+            DesktopMetadataFormat.shutter(first(["ExposureTime", "ShutterSpeed", "ShutterSpeedValue"])),
+            "ISO" + first(["ISO"], fallback: "0")
+        ].joined(separator: " ")
         let tokens: [String: String] = [
+            "desktopLens": first(["LensModel", "Lens", "LensType"]),
+            "desktopCamera": first(["CameraModelName", "Model"]).replacingOccurrences(of: "_", with: ""),
+            "desktopParameters": desktopParameters,
+            "desktopDate": DesktopMetadataFormat.date(first(keys)),
             "camera": model.replacingOccurrences(of: "_", with: ""),
             "lens": values["LensModel"] ?? "-",
             "parameters": parameters(fallback: "-", compactFocal: true),

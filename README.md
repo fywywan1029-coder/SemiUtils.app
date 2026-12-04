@@ -1,14 +1,14 @@
 # 照片水印 · SemiUtils iOS
 
-将仓库内的 Semi-Utils 2.1.5 移植到 Swift + SwiftUI，目标 iOS 27.0。应用运行时只使用系统框架，没有 Swift Package、CocoaPods、Python 或网络服务依赖。
+将仓库内用户修改版 Semi-Utils 移植到 Swift + SwiftUI，目标 iOS 27.0。应用运行时只使用系统框架，没有 Swift Package、CocoaPods、Python 或网络服务依赖。
 
 ## 当前交付状态
 
 - 已提供原有七套原生模板及“经典留白”参考样式、17 种原有处理器、原字体和 Logo、模板编辑/新建/另存为、相册单选/多选、预览、批量保存源码。
 - 已提供 XcodeGen 工程定义和 GitHub Actions 未签名 IPA 工作流。
-- 已用原始 Python 处理器生成 28 张对照图和 12 份文字探针；没有修改 `reference/`。
+- 已用用户修改版 Python 处理器生成 28 张对照图和 12 份文字探针，7 套模板与公共修复的迁移说明见 [docs/DESKTOP-PARITY.md](docs/DESKTOP-PARITY.md)。
 - 本地已验证模板转换语义、Swift 语法树、资源引用、原文件哈希及 IPA 封装脚本。
-- 已上传到 `fywywan1029-coder/SemiUtils.app`。用户提供的 Actions 截图显示提交 `1dce3c9` 的 `build` 和 `source-checks` 均成功，并生成 `SemiUtils-unsigned`（约 13.8 MB）及诊断产物；工作流在测试通过后才归档。尚未独立检查 xcresult，**自签安装与真机验收仍待完成**。
+- 既有版本已上传 GitHub 并由用户完成安装。本轮可视化编辑器与桌面效果迁移已获准推送并进行云端编译；具体 Xcode/XCTest 结果以对应提交的 Actions 记录为准，实际手机效果仍需用新构建验证。
 
 具体边界及验收项见 [docs/STATUS.md](docs/STATUS.md)。
 
@@ -72,6 +72,7 @@ python scripts/verify_conversion.py
 ```powershell
 python scripts/convert_templates.py
 python scripts/generate_fixtures.py
+python scripts/generate_layout_fixtures.py
 python scripts/prepare_icon.py
 ```
 
@@ -88,11 +89,11 @@ App/Resources/          原生模板、兼容资源、应用图标
 Tests/                 XCTest 和原版对照资源
 scripts/               转换、校验、基准生成及 IPA 封装
 project.yml            唯一维护的 Xcode 工程定义
-reference/             原版完整源码，保持不变
+reference/             用户修改版桌面完整源码，按 SHA256 快照保护
 ```
 
 模板格式见 [docs/TEMPLATES.md](docs/TEMPLATES.md)，对齐方法见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 
 ## 原项目
 
-原项目：https://github.com/leslievan/semi-utils 。保留其 Apache-2.0 许可证及原始资源；本仓库新增的 iOS 实现属于移植代码，`reference/` 中的文件没有改写。应用包随附原始许可证。
+原项目：https://github.com/leslievan/semi-utils 。保留其 Apache-2.0 许可证及原始资源；本仓库新增的 iOS 实现属于移植代码，`reference/` 保留用户同步的桌面修改。应用包随附原始许可证。

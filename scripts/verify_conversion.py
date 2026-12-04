@@ -32,11 +32,27 @@ def resolve_native(document, fields, theme, source_path):
     date_keys = ["DateTimeOriginal", "CreateDate", "DigitalCreationDate", "DateCreated", "DateTimeCreated", "DigitalCreationDateTime"]
     date = next((fields[key] for key in date_keys if fields.get(key)), "0")
     model = fields.get("CameraModelName", "-")
+    def first(keys, default="-"):
+        return next((fields[k] for k in keys if fields.get(k)), default)
+    # 独立实现原生格式逻辑，随后与当前 Jinja filters 比较。
+    focal_match = re.search(r"\d+(?:\.\d+)?", first(["FocalLength", "FocalLengthIn35mmFormat"]))
+    focal = focal_match[0] if focal_match else "-"
+    if "." in focal:
+        focal = focal.rstrip("0").rstrip(".")
+    aperture = first(["FNumber", "ApertureValue", "AperatureValue"], "").strip()
+    if aperture.lower().startswith("f/"):
+        aperture = aperture[2:].strip()
+    shutter = first(["ExposureTime", "ShutterSpeed", "ShutterSpeedValue"], "").strip().rstrip("sS").strip()
+    desktop_date = first(date_keys, "").strip()
     values = {"camera": model.replace("_", ""), "lens": fields.get("LensModel", "-"),
               "date": date[:16], "theme": theme, "parameters": parameters(True, "-"),
               "parametersStrict": parameters(False, ""),
               "modelBeforeZ": fields.get("CameraModelName", "").partition("Z")[0],
               "modelAfterZ": fields.get("CameraModelName", "").partition("Z")[2].replace("_", "")}
+    values.update(desktopLens=first(["LensModel", "Lens", "LensType"]),
+                  desktopCamera=first(["CameraModelName", "Model"]).replace("_", ""),
+                  desktopParameters=f"{focal + 'mm' if focal_match else '-'} f/{aperture or '-'} {shutter or '-'} ISO{first(['ISO'], '0')}",
+                  desktopDate=desktop_date[:10].replace(":", "-") if len(desktop_date) >= 10 else desktop_date or "-")
     def expand(value):
         return re.sub(r"\$\{([^}]+)\}", lambda match: values[match[1]], value)
     def transform(item):
@@ -56,9 +72,16 @@ def resolve_native(document, fields, theme, source_path):
                 output[key] = expand(value)
             elif key in {"left_logo", "right_logo", "center_logo"}:
                 from core.jinja2renders import logos_dir
-                brand = fields.get("Make", "default").lower()
-                output[key] = next(str(path.absolute()).replace("\\", "/") for path in logos_dir.iterdir()
-                                   if path.stem.lower() in brand and path.suffix.lower() in {".png", ".jpg", ".jpeg"})
+                brand = (fields.get("Make") or fields.get("CameraModelName") or "default").lower()
+                aliases = [("apple", "apple.png"), ("canon", "canon.png"), ("dji", "DJI.jpg"), ("fuji", "fujifilm.png"),
+                           ("fujifilm", "fujifilm.png"), ("hasselblad", "hasselblad.png"), ("huawei", "xmage.png"),
+                           ("leica", "leica_logo.png"), ("nikon", "nikon.png"), ("olympus", "olympus_blue_gold.png"),
+                           ("om digital", "olympus_blue_gold.png"), ("panasonic", "panasonic.png"),
+                           ("pentax", "pentax.png"), ("ricoh", "ricoh.png"), ("sony", "sony.png")]
+                path = next((logos_dir / filename for key, filename in aliases if key in brand and (logos_dir / filename).exists()), None)
+                if path is None:
+                    path = next((p for p in sorted(logos_dir.iterdir()) if p.stem.lower() in brand and p.suffix.lower() in {".png", ".jpg", ".jpeg"}), logos_dir / "default.png")
+                output[key] = str(path.absolute()).replace("\\", "/") if path.exists() else ""
             elif key == "sources":
                 output["buffer_path"] = [str(source_path).replace("\\", "/")]
             else:
@@ -91,7 +114,13 @@ def main():
     from core.util import get_template
     manifest = json.loads((ROOT / "Tests/Fixtures/manifest.json").read_text(encoding="utf-8"))
     count = 0
-    for case in manifest["cases"]:
+    cases = list(manifest["cases"])
+    for brand in ["SONY", "Leica", "OM Digital Solutions", "Olympus", "Huawei", "FUJI", "unknown", ""]:
+        cases.append(dict(id="brand-" + brand, source="landscape.jpg", theme="旅途", metadata=dict(ImageWidth="900", ImageHeight="600", Make=brand)))
+    cases.append(dict(id="fallback-fields", source="portrait.jpg", theme="旅途", metadata=dict(
+        ImageWidth="600", ImageHeight="900", Model="SONY_A7", LensType="24mm", FocalLength="24.50 mm (equivalent: 35)",
+        ApertureValue="F/ 2.8", ExposureTime=" 1/4 sS ", CreateDate="2026:12:01 00:00:00")))
+    for case in cases:
         fields = case["metadata"]
         source = ROOT / "Tests/Fixtures" / case["source"]
         for name, identifier, _ in TEMPLATES:

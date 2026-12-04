@@ -1,0 +1,43 @@
+{
+  "authorization": "User requested all iOS templates and shared bug fixes to match the entire modified desktop source on 2026-12-04.",
+  "reference_snapshot": "docs/reference-sha256.json",
+  "historical_editor_baseline": "Tests/Fixtures/editor-rendering-baseline.json",
+  "changes": {
+    "App/Rendering/PipelineRenderer.swift": {
+      "before": "7c40b585d13a0a3b9e51f733ec076ec7fd981afa95c2d1e9dc928abf77a60fc6",
+      "after": "ebaa60a6d0a5bbca3eb6b983dd5a85c14cf2a7bce8fa70b915e2ddc1a4492ed8",
+      "reason": "All watermark nodes use modified desktop geometry; orientation-aware units and zero-radius early return."
+    },
+    "App/Rendering/TextRenderer.swift": {
+      "before": "fd92a007dd392347d04817b81c923dd0d743d68542441fbf621371d500be3148",
+      "after": "75c155d1fa642e8e162ff3dbc05864e238d004ed7cbca54091dc7be43ccfc149",
+      "reason": "Modified desktop automatic-logo aliases, camera-model fallback, safe missing-logo handling."
+    },
+    "App/Models/Template.swift": {
+      "before": "fe5ba22f1ff8ff49d4c395ec186fced6e65d937e02b32d44b066c4e5ba08476c",
+      "after": "1e0377154033ec71c3901870a9d045d3e69e03a22f10ee45828c8530522378b3",
+      "reason": "Add actual modified desktop logo_scale parameter; no per-template layout fork."
+    },
+    "App/Models/PhotoMetadata.swift": {
+      "before": "20e5f8524f4c736be75a471d314e1844ea90d64a19bb0aa1d00336e159f56ad7",
+      "after": "37ae86cce0335f14590973f56534576399460b3a44fbbeecdd7af37a3a0e54ff",
+      "reason": "ExifTool-compatible aperture/exposure formatting, corrected dimensions, desktop placeholder fallbacks."
+    },
+    "App/Resources/Templates/standard.json": {
+      "before": "de3bb8f83b6066a7b41a97fe27d424ad3d29c71cd7259f4ba6ecfebf8dd6f0fa",
+      "after": "1cd30902ba66ab1786abca08de21c610ad4b1f841331643948d1b38d01979672",
+      "reason": "Convert current user-modified standard template including vmin, formatters and logo_scale."
+    },
+    "App/Resources/Templates/standard_shadow.json": {
+      "before": "011c78a45e8bf00fd448cb3d93314febddc568984569df3471278ff80ac62c85",
+      "after": "3769c68571316c804cfdb63ff3cbf528c4eba990a7f9c3c6caa7639cf11f24dc",
+      "reason": "Convert current user-modified shadow template including new margins and removal of obsolete trailing margin."
+    }
+  },
+  "added_runtime_files": {
+    "App/Models/DesktopMetadataFormat.swift": "26a212f34940910c68cee84690a2cc8db94b6ae7e01443f476445905a93d4c63",
+    "App/Models/BuiltinTemplateMigration.swift": "ee8d3cf787200297f50d1c6b889aa6ae8d7c64b3792d48f8cc7d3fbeca0df1b9",
+    "App/Rendering/WatermarkGeometry.swift": "3a4024a741922a255d76ff298ba4e644058820c03f187eb4a567d7d6e583a6ac",
+    "App/Resources/Compatibility/previous-factory-templates.json": "c13839f258cee258ed8c495ea5e012675bef4bd35d1445d01ea945d39942d3da"
+  }
+}

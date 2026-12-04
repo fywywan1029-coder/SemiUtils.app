@@ -3,6 +3,17 @@ import XCTest
 @testable import SemiUtils
 
 final class MetadataTests: XCTestCase {
+    func testMetadataNumericEdgeCasesDoNotCrashOrAddFractional35mmDigits() {
+        let metadata = PhotoMetadata(properties: [kCGImagePropertyExifDictionary: [
+            kCGImagePropertyExifFocalLenIn35mmFilm: NSNumber(value: 50.0)
+        ]])
+        XCTAssertEqual(metadata.values["FocalLengthIn35mmFormat"], "50 mm")
+        XCTAssertEqual(PhotoMetadata.shutter(Double.leastNonzeroMagnitude), "-")
+        XCTAssertEqual(PhotoMetadata.shutter(0), "-")
+        XCTAssertEqual(PhotoMetadata.shutter(.infinity), "-")
+        XCTAssertEqual(PhotoMetadata.shutter(0.004), "1/250")
+    }
+
     func testImageIOMetadataFormatting() {
         let metadata = PhotoMetadata(properties: [
             kCGImagePropertyPixelWidth: 6000, kCGImagePropertyPixelHeight: 4000, kCGImagePropertyOrientation: 6,
@@ -18,17 +29,22 @@ final class MetadataTests: XCTestCase {
         XCTAssertEqual(metadata.expand("${parametersStyled}|${dateOnly}", theme: "", filename: ""),
                        "9mm f/4.0 1/250 ISO100|2026-12-02")
         XCTAssertEqual(metadata.expand("${camera} | ${parameters} | ${date}", theme: "", filename: ""),
-                       "NIKON Z62 | 50.0mm f/4 1/250s ISO100 | 2026-12-02 10:24")
+                       "NIKON Z62 | 50mm f/4.0 1/250s ISO100 | 2026-12-02 10:24")
+        XCTAssertEqual(metadata.orientedWidth, 4000)
+        XCTAssertEqual(metadata.orientedHeight, 6000)
+        XCTAssertEqual(metadata.values["ImageWidth"], "4000")
+        XCTAssertEqual(metadata.expand("${desktopParameters}|${desktopDate}", theme: "", filename: ""),
+                       "9mm f/4.0 1/250 ISO100|2026-12-02")
     }
 
     func testAPEXFallbackAndMissingFields() {
         let metadata = PhotoMetadata(properties: [kCGImagePropertyExifDictionary: [
             kCGImagePropertyExifApertureValue: 4, kCGImagePropertyExifShutterSpeedValue: 8
         ]])
-        XCTAssertEqual(metadata.values["FNumber"], "4")
+        XCTAssertEqual(metadata.values["FNumber"], "4.0")
         XCTAssertEqual(metadata.values["ShutterSpeedValue"], "1/256")
         XCTAssertEqual(metadata.expand("${date}|${lens}|${camera}", theme: "", filename: ""), "0|-|-")
-        XCTAssertEqual(metadata.expand("${parameters}", theme: "", filename: ""), " f/4 1/256s ISO0")
+        XCTAssertEqual(metadata.expand("${parameters}", theme: "", filename: ""), " f/4.0 1/256s ISO0")
     }
 
     func testThemeIsNeverInterpretedTwice() {

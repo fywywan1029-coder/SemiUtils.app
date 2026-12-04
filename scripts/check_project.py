@@ -20,7 +20,7 @@ import yaml
 from PIL import Image
 from tree_sitter import Language, Parser
 import tree_sitter_swift
-from convert_templates import TEMPLATES, REFERENCE, convert_node
+from convert_templates import TEMPLATES, REFERENCE, BASELINE, convert_node
 
 
 def check():
@@ -59,6 +59,10 @@ def check():
     assert reference_style["nodes"][1]["blocks"]["left_top"]["text"] == "${lens}"
     assert reference_style["nodes"][1]["blocks"]["right_top"]["text"] == "${parametersStyled}"
     checks += 1
+    baseline = json.loads((BASELINE / "manifest.json").read_text(encoding="utf-8"))
+    for relative, expected in baseline["sha256"].items():
+        assert hashlib.sha256((BASELINE / relative).read_bytes()).hexdigest() == expected, relative
+        checks += 1
     for case in manifest["cases"]:
         for identifier, item in case["outputs"].items():
             path = ROOT / "Tests/Fixtures" / item["file"]
@@ -72,6 +76,10 @@ def check():
             assert (image.getchannel("A").getextrema()[1] > 0) == probe["has_ink"]
         checks += 1
     snapshot = json.loads((ROOT / "docs/reference-sha256.json").read_text(encoding="utf-8"))
+    assert manifest['reference_sha256'] == snapshot, 'Regenerate desktop goldens after an authorized desktop source update'
+    layouts = json.loads((ROOT / 'Tests/Fixtures/desktop-layout.json').read_text(encoding='utf-8'))
+    assert layouts['reference_sha256'] == snapshot['processor/filters.py']
+    assert len(layouts['cases']) == 8 and len(layouts['brands']) == 32
     for relative, expected in snapshot.items():
         assert hashlib.sha256((REFERENCE / relative).read_bytes()).hexdigest() == expected, f"Original file changed: {relative}"
         checks += 1
@@ -116,6 +124,8 @@ def check():
         result = subprocess.run(command, capture_output=True)
         assert result.returncode != 0
     checks += 2
+    from check_editor import check as check_editor
+    checks += check_editor()
     print(f"PASS: {checks} local checks. Swift grammar / resources / references / packaging verified.")
     print("NOT RUN: Apple SDK type checking, simulator tests, archive, signing, physical-device acceptance.")
     return checks

@@ -5,37 +5,111 @@
   "nodes": [
     {
       "right_logo": "auto",
-      "delimiter_color": "#D8D8D6",
+      "logo_scale": 0.9,
+      "delimiter_color": "#CBCBC9",
+      "delimiter_width": {
+        "min": [
+          {
+            "vw": 0.2
+          },
+          {
+            "vh": 0.2
+          }
+        ]
+      },
       "right_alignment": "left",
+      "middle_spacing": {
+        "min": [
+          {
+            "vw": 0.4
+          },
+          {
+            "vh": 0.4
+          }
+        ]
+      },
+      "bottom_margin": {
+        "min": [
+          {
+            "vw": 15.0
+          },
+          {
+            "vh": 15.0
+          }
+        ]
+      },
       "color": "white",
       "processor_name": "watermark",
       "blocks": {
         "left_top": {
           "text_segments": [
             {
-              "text": "${camera}",
+              "text": "${desktopLens}",
               "color": "black",
               "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
               "is_bold": true
             }
           ],
+          "height": {
+            "min": [
+              {
+                "vw": 4.12
+              },
+              {
+                "vh": 4.12
+              }
+            ]
+          },
           "processor_name": "multi_rich_text"
         },
         "left_bottom": {
           "processor_name": "rich_text",
-          "text": "${lens}",
-          "color": "#242424"
+          "text": "${desktopCamera}",
+          "font_path": "AlibabaPuHuiTi-2-45-Light.otf",
+          "height": {
+            "min": [
+              {
+                "vw": 3.9
+              },
+              {
+                "vh": 3.9
+              }
+            ]
+          },
+          "color": "#C0C0C0"
         },
         "right_top": {
           "processor_name": "rich_text",
-          "text": "${parameters}",
+          "text": "${desktopParameters}",
           "font_path": "AlibabaPuHuiTi-2-85-Bold.otf",
-          "color": "#242424"
+          "is_bold": true,
+          "height": {
+            "min": [
+              {
+                "vw": 4.12
+              },
+              {
+                "vh": 4.12
+              }
+            ]
+          },
+          "color": "black"
         },
         "right_bottom": {
           "processor_name": "rich_text",
-          "text": "${date}",
-          "color": "#242424"
+          "text": "${desktopDate}",
+          "font_path": "AlibabaPuHuiTi-2-45-Light.otf",
+          "height": {
+            "min": [
+              {
+                "vw": 3.9
+              },
+              {
+                "vh": 3.9
+              }
+            ]
+          },
+          "color": "#C0C0C0"
         }
       }
     }

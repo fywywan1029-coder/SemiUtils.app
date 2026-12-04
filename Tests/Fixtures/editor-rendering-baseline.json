@@ -1,0 +1,20 @@
+{
+  "App/Rendering/PipelineRenderer.swift": "7c40b585d13a0a3b9e51f733ec076ec7fd981afa95c2d1e9dc928abf77a60fc6",
+  "App/Rendering/Raster.swift": "b31856ee59aa5cd640f9709abecbab987d18b408c73aee5c130b7a51f914cc8e",
+  "App/Rendering/TextRenderer.swift": "fd92a007dd392347d04817b81c923dd0d743d68542441fbf621371d500be3148",
+  "App/Models/Template.swift": "fe5ba22f1ff8ff49d4c395ec186fced6e65d937e02b32d44b066c4e5ba08476c",
+  "App/Models/PhotoMetadata.swift": "20e5f8524f4c736be75a471d314e1844ea90d64a19bb0aa1d00336e159f56ad7",
+  "App/Models/EditorModel.swift": "a3349a74cb78b5c500ebeaddbae92dce4bda5f2e8cac601e45858564c6e685d4",
+  "App/Views/ContentView.swift": "f461df43476eab9235f04ea395d0d6d50fadcb2e0aa15f80c4a59196cb855770",
+  "App/PhotoLibrary/PhotoIO.swift": "8316babe760ebde5b60564d149236b36e59bb4ac2ccf3ad32a3c772d2bc04f6f",
+  "App/Resources/Templates/blur.json": "6d49214681646f15537df8008a17293ad1c4e6fa25e925f3ab80c6e3420205a9",
+  "App/Resources/Templates/center_logo.json": "50caacda5ddc46bb4e45d195b4699590d61ba81844b216ea3473dc968a6e2214",
+  "App/Resources/Templates/corner_parameters.json": "9fd37051a2eb2f7bfcf2a6fce3f244908108c0ffb9a86fb271febf2c9d8abde0",
+  "App/Resources/Templates/folder_timestamp.json": "696c86997c3c043581df263c297ee5051e4748c7f0e78223e13edb646f36470e",
+  "App/Resources/Templates/nikon_blur.json": "94f80844aad577cc4f2afb96e88cf10f2e18d75d10557cb9c66bae658a42878e",
+  "App/Resources/Templates/reference_frame.json": "d5824e91a77f717e00fa0c48a97a960ed988be04355aab879a8b9a4487089d7b",
+  "App/Resources/Templates/standard.json": "de3bb8f83b6066a7b41a97fe27d424ad3d29c71cd7259f4ba6ecfebf8dd6f0fa",
+  "App/Resources/Templates/standard_shadow.json": "011c78a45e8bf00fd448cb3d93314febddc568984569df3471278ff80ac62c85",
+  "project.yml": "208d9f769cf41329f4bb3ff88d3559a166bcc243f011ba99b7bf1e73a9b20121",
+  ".github/workflows/ios.yml": "e8d1eeb8d38750b067909ef0c41ab3b4bec39ebb9eb3a56b8aec18b2ba7cce5a"
+}

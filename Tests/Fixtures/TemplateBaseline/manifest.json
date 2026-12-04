@@ -1,0 +1,13 @@
+{
+  "commit": "70430f1576c568be6dc4bed26d7ddc065a81c9eb",
+  "sha256": {
+    "config/templates/标准水印.json": "bc1b5ca2b9cfe0305632b55b5a79af572e37be9da16c263ac4dcc80a0e02fee0",
+    "config/templates/标准水印2.json": "e62e3986104edf02116415f7f685e5b1d225536a1cf09943e82478eda4134646",
+    "config/templates/右下角参数.json": "a2f4b098a0439066be77d19338d1ccc3a2f629f3f1c8dd932f808a3419927cc8",
+    "config/templates/文件夹名+右下角参数.json": "bee8d91e7cdb34d9c7b126755e7422f900ac38490a704d4c696ec8b92ab70072",
+    "config/templates/logo居中.json": "41453f01ddc3597825a435e261d6cf1441817c79eb7bd4c852877a546766c22d",
+    "config/templates/背景模糊.json": "5f02ae1bd10c1f7e570c711ea4de514e0f339f730768b2699c1f9c84b0e1c76b",
+    "config/templates/尼康专用背景模糊.json": "849930f293ef2c37a24464ac49c5709f92c54f43cc4e9691a225c302df8d103f",
+    "core/jinja2renders.py": "7a58396690c090f1f8756bfa79fb0ed3c6a99a2e29e13038a61a7779b8f31acc"
+  }
+}

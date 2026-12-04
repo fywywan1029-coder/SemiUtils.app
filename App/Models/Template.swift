@@ -13,7 +13,7 @@ enum SemiError: LocalizedError, Sendable {
     }
 }
 
-/// 数字表示原始像素；vw/vh 始终以输入文件的原始尺寸为基准。
+/// 数字表示原始像素；vw/vh 以桌面 app.py 方向校正后的输入尺寸为基准。
 indirect enum Dimension: Codable, Sendable, Equatable {
     case pixels(Double)
     case vw(Double)
@@ -130,6 +130,7 @@ struct RenderNode: Codable, Sendable {
     var rightLogo: String?
     var centerLogo: String?
     var centerLogoHeight: Dimension?
+    var logoScale: Double?
     var rightAlignment: String?
     var blocks: [String: RenderNode]?
     var direction: String?
@@ -194,6 +195,9 @@ struct TemplateDocument: Codable, Identifiable, Sendable {
             }
             if let scale = node.scale, !scale.isFinite || scale <= 0 || scale > 16 {
                 throw SemiError.invalid("缩放倍数必须大于 0 且不超过 16。")
+            }
+            if let scale = node.logoScale, !scale.isFinite || abs(scale) > 16 {
+                throw SemiError.invalid("Logo 缩放倍数必须是 -16 到 16 的有限数值。")
             }
             if let segments = node.textSegments, segments.count > 50 {
                 throw SemiError.invalid("文字分段过多。")

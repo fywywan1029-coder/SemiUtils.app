@@ -16,17 +16,33 @@ struct ResourceCatalog: Sendable {
     }
 
     func logo(_ specification: String?, metadata: PhotoMetadata) throws -> Raster? {
-        guard let specification, !specification.isEmpty else { return nil }
-        let filename: String
-        if specification == "auto" || specification.hasPrefix("auto:") {
-            let brand = specification.hasPrefix("auto:") ? String(specification.dropFirst(5)) : metadata.values["Make"] ?? "default"
-            let lower = brand.lowercased()
-            // 确定排序，避免目录遍历顺序造成同品牌不同 Logo。
-            let candidates = ["apple.png", "canon.png", "DJI.jpg", "fujifilm.png", "hasselblad.png", "nikon.png",
-                              "panasonic.png", "pentax.png", "ricoh.png", "sony.png", "xmage.png", "default.png"]
-            filename = candidates.first { lower.contains(URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent.lowercased()) } ?? "default.png"
-        } else { filename = specification }
+        guard let filename = try logoFilename(specification, metadata: metadata) else { return nil }
         return try load(resource(filename, folder: "logos"))
+    }
+
+    func logoFilename(_ specification: String?, metadata: PhotoMetadata) throws -> String? {
+        guard let specification, !specification.isEmpty, specification != "None" else { return nil }
+        let folder = root.appendingPathComponent("logos", isDirectory: true)
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { ["png", "jpg", "jpeg"].contains($0.pathExtension.lowercased()) }.map(\.lastPathComponent).sorted()
+        if specification == "auto" || specification.hasPrefix("auto:") {
+            let explicit = specification.hasPrefix("auto:") ? String(specification.dropFirst(5)) : ""
+            let brand = [explicit, metadata.values["Make"] ?? "", metadata.values["CameraModelName"] ?? "", "default"]
+                .first { !$0.isEmpty }!.lowercased()
+            // 顺序与修改版 _BRAND_LOGO_MAP 一致，只有资源确实存在时才使用。
+            let aliases = [("apple", "apple.png"), ("canon", "canon.png"), ("dji", "DJI.jpg"),
+                ("fuji", "fujifilm.png"), ("fujifilm", "fujifilm.png"), ("hasselblad", "hasselblad.png"),
+                ("huawei", "xmage.png"), ("leica", "leica_logo.png"), ("nikon", "nikon.png"),
+                ("olympus", "olympus_blue_gold.png"), ("om digital", "olympus_blue_gold.png"),
+                ("panasonic", "panasonic.png"), ("pentax", "pentax.png"), ("ricoh", "ricoh.png"), ("sony", "sony.png")]
+            if let match = aliases.first(where: { brand.contains($0.0) && files.contains($0.1) }) { return match.1 }
+            return files.first { brand.contains(URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent.lowercased()) }
+                ?? (files.contains("default.png") ? "default.png" : nil)
+        }
+        guard !specification.contains("/"), !specification.contains("\\"), specification != ".", specification != ".." else {
+            throw SemiError.invalid("Logo 只能使用内置资源文件名。")
+        }
+        return files.contains(specification) ? specification : nil
     }
 
     func load(_ url: URL) throws -> Raster {

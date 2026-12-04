@@ -13,7 +13,7 @@ struct RenderContext {
     var selectedURLs: [URL] = []
 
     func dimension(_ value: Dimension?, default fallback: Int = 0) -> Int {
-        value?.resolve(width: metadata.rawWidth, height: metadata.rawHeight, scale: scale) ?? fallback
+        value?.resolve(width: metadata.orientedWidth, height: metadata.orientedHeight, scale: scale) ?? fallback
     }
     var textRenderer: TextRenderer { TextRenderer(resources: resources, metadata: metadata, theme: theme, filename: filename) }
 }
@@ -137,6 +137,7 @@ struct PipelineRenderer {
         case .blur: return try input.map { try blur($0, radius: context.dimension(node.blurRadius, default: max(1, Int(5 * context.scale))), opaque: true) }
         case .roundedCorner:
             let radius = context.dimension(node.borderRadius, default: max(1, Int(10 * context.scale)))
+            if radius <= 0 { return input }
             return try input.map { image in
                 try Raster.canvas(width: image.width, height: image.height) { ctx in
                     ctx.addPath(CGPath(roundedRect: CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height)),
@@ -149,6 +150,7 @@ struct PipelineRenderer {
         case .marginWithRatio:
             guard let first else { throw SemiError.image("比例补边缺少图片。") }
             let parts = node.ratio?.split(separator: ":").compactMap { Double($0) } ?? []
+            // 此处理器的桌面 ctx 重新读取原始 EXIF；仅模板 vw/vh 使用 app.py 校正后的尺寸。
             let ratio = parts.count == 2 && parts[0] > 0 && parts[1] > 0 ? parts[0]/parts[1] : Double(context.metadata.rawWidth)/Double(context.metadata.rawHeight)
             var adjusted = node
             if Double(first.width)/Double(first.height) > ratio {
@@ -338,38 +340,49 @@ struct PipelineRenderer {
             if block.height == nil { block.height = .pixels(Double(Int(Double(bottom) * 0.3))/context.scale) }
             return try render([block], initial: [])
         }
-        let lt = try block("left_top"), lb = try block("left_bottom"), rt = try block("right_top"), rb = try block("right_bottom")
+        let blocks = try ["left_top", "left_bottom", "right_top", "right_bottom"].map(block)
         let leftLogo = try context.resources.logo(node.leftLogo, metadata: context.metadata)
         let rightLogo = try context.resources.logo(node.rightLogo, metadata: context.metadata)
         let centerLogo = try context.resources.logo(node.centerLogo, metadata: context.metadata)
-        let width = image.width + left + right, height = image.height + top + bottom
-        let common = context.dimension(node.commonSpacing, default: Int(Double(width) * 0.02))
-        let elementHeight = max(lt.height + lb.height, rt.height + rb.height) + middle
-        let elementMargin = (bottom - elementHeight)/2
-        let footerY = top + image.height
-        let ltY = height - elementMargin - lb.height - middle - lt.height
-        let lbY = height - elementMargin - lb.height
-        var rtX = width - right - rt.width - common, rbX = width - right - rb.width - common
-        if node.rightAlignment == "left" || node.rightAlignment == "start" { rtX = min(rtX, rbX); rbX = rtX }
-        return try Raster.canvas(width: width, height: height, color: RGBA.parse(node.color, fallback: .white)) { ctx in
+        func size(_ image: Raster) -> WatermarkGeometry.Size { .init(width: image.width, height: image.height) }
+        let input = WatermarkGeometry.Input(image: size(image), left: left, right: right, top: top, bottom: bottom,
+            middle: middle, delimiterWidth: context.dimension(node.delimiterWidth, default: Int(Double(image.width) * 0.003)),
+            logoScale: node.logoScale ?? 1, centerHeight: context.dimension(node.centerLogoHeight),
+            alignLeft: node.rightAlignment?.lowercased() == "left", blocks: blocks.map(size),
+            leftLogo: leftLogo.map(size), rightLogo: rightLogo.map(size), centerLogo: centerLogo.map(size))
+        let layout = WatermarkGeometry.resolve(input)
+        func resized(_ image: Raster, to rect: WatermarkGeometry.Rect) throws -> Raster {
+            try image.resized(width: rect.width, height: rect.height)
+        }
+        // 桌面对右 Logo 先按元素高度缩放，再随防重叠缩放；保留相同的两次采样顺序。
+        let initialLogoHeight = max(1, Int(Double(max(blocks[0].height + blocks[1].height,
+            blocks[2].height + blocks[3].height) + middle) * (node.logoScale ?? 1)))
+        let initialLogoSize = rightLogo.map { size($0).resized(height: initialLogoHeight) }
+        let preparedRightLogo: Raster?
+        if let rightLogo, let initialLogoSize {
+            preparedRightLogo = try rightLogo.resized(width: initialLogoSize.width, height: initialLogoSize.height)
+        } else { preparedRightLogo = nil }
+        return try Raster.canvas(width: layout.canvas.width, height: layout.canvas.height, color: RGBA.parse(node.color, fallback: .white)) { ctx in
             image.draw(in: ctx, x: left, y: top)
-            if let leftLogo { leftLogo.draw(in: ctx, x: left, y: footerY, width: bottom, height: bottom) }
-            if let centerLogo {
-                let logoHeight = context.dimension(node.centerLogoHeight, default: bottom)
-                let logoWidth = max(1, Int(Double(centerLogo.width)*Double(logoHeight)/Double(centerLogo.height)))
-                centerLogo.draw(in: ctx, x: (width-logoWidth)/2, y: footerY + (bottom-logoHeight)/2, width: logoWidth, height: logoHeight)
+            for (logo, rect) in [(leftLogo, layout.leftLogo), (centerLogo, layout.centerLogo)] {
+                if let logo, let rect { try resized(logo, to: rect).draw(in: ctx, x: rect.x, y: rect.y) }
             }
-            let leftX = left + (leftLogo == nil ? 0 : bottom) + common
-            lt.draw(in: ctx, x: leftX, y: ltY); lb.draw(in: ctx, x: leftX, y: lbY)
-            rt.draw(in: ctx, x: rtX, y: ltY + lt.height - rt.height)
-            rb.draw(in: ctx, x: rbX, y: lbY + lb.height - rb.height)
-            if let rightLogo {
-                let delimiterWidth = context.dimension(node.delimiterWidth, default: Int(Double(image.width)*0.003))
-                let delimiterX = width - right - max(rt.width, rb.width) - 2*common - delimiterWidth
-                ctx.setFillColor(try RGBA.parse(node.delimiterColor, fallback: .black).cgColor)
-                ctx.fill(CGRect(x: CGFloat(delimiterX), y: CGFloat(Int(Double(footerY + elementMargin) - Double(elementHeight)*0.05)),
-                                width: CGFloat(max(0, delimiterWidth)), height: CGFloat(Int(Double(elementHeight)*1.1))))
-                rightLogo.draw(in: ctx, x: delimiterX-common-elementHeight, y: footerY+elementMargin, width: elementHeight, height: elementHeight)
+            for (block, rect) in zip(blocks, layout.blocks) {
+                let result: Raster
+                if block.width == rect.width && block.height == rect.height { result = block }
+                else { result = try resized(block, to: rect) }
+                result.draw(in: ctx, x: rect.x, y: rect.y)
+            }
+            if let delimiter = layout.delimiter {
+                let raster = try Raster.canvas(width: delimiter.width, height: delimiter.height,
+                                               color: RGBA.parse(node.delimiterColor, fallback: .black))
+                raster.draw(in: ctx, x: delimiter.x, y: delimiter.y)
+            }
+            if let logo = preparedRightLogo, let rect = layout.rightLogo {
+                let result: Raster
+                if logo.width == rect.width && logo.height == rect.height { result = logo }
+                else { result = try resized(logo, to: rect) }
+                result.draw(in: ctx, x: rect.x, y: rect.y)
             }
         }
     }

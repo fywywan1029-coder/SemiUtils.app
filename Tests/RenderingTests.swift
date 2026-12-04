@@ -30,6 +30,35 @@ final class RenderingTests: XCTestCase {
     private var fixtures: URL { Bundle(for: Self.self).resourceURL!.appendingPathComponent("Fixtures") }
     private var ciContext: CIContext { CIContext(options: [.workingColorSpace: Raster.colorSpace, .outputColorSpace: Raster.colorSpace]) }
 
+    @MainActor
+    func testVisualEditorNoOpKeepsEveryBuiltinPixelIdentical() throws {
+        let source = try Raster.canvas(width: 360, height: 240, color: .white)
+        let metadata = PhotoMetadata(rawWidth: 360, rawHeight: 240, values: [
+            "Make": "SONY", "CameraModelName": "ZV-E10", "LensModel": "Viltrox 9mm F2.8 E",
+            "FocalLength": "9", "FocalLengthIn35mmFormat": "13.0 mm", "FNumber": "8",
+            "ShutterSpeed": "1/160", "ISO": "125", "DateTimeOriginal": "2026-12-01 12:50:45"
+        ])
+        let context = RenderContext(source: source, metadata: metadata, scale: 1, theme: "旅途", filename: "DSC03223",
+                                    resources: .bundled, ciContext: ciContext)
+        let files = try FileManager.default.contentsOfDirectory(at: Bundle.main.resourceURL!.appendingPathComponent("Templates"),
+                                                               includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }
+        XCTAssertEqual(files.count, 8)
+        for file in files {
+            try autoreleasepool {
+                let bytes = try Data(contentsOf: file)
+                let before = try TemplateDocument.decode(bytes)
+                let draft = try TemplateEditorDraft(data: bytes)
+                let after = try TemplateDocument.decode(draft.dataForSaving())
+                XCTAssertEqual(try before.encoded(), try after.encoded(), file.lastPathComponent)
+                let first = try PipelineRenderer(context: context).render(before.nodes)
+                let second = try PipelineRenderer(context: context).render(after.nodes)
+                XCTAssertEqual(first.width, second.width, file.lastPathComponent)
+                XCTAssertEqual(first.height, second.height, file.lastPathComponent)
+                XCTAssertEqual(first.rgbaBytes(), second.rgbaBytes(), "无编辑保存不得改变任何像素：\(file.lastPathComponent)")
+            }
+        }
+    }
+
     func testAllSevenTemplatesAgainstOriginalOnFourInputs() throws {
         let decoder = JSONDecoder(); decoder.keyDecodingStrategy = .convertFromSnakeCase
         let manifest = try decoder.decode(FixtureManifest.self, from: Data(contentsOf: fixtures.appendingPathComponent("manifest.json")))
@@ -66,6 +95,19 @@ final class RenderingTests: XCTestCase {
                     goldenAttachment.name = "\(fixture.id)-\(identifier)-original"; goldenAttachment.lifetime = .keepAlways
                     add(goldenAttachment)
                     XCTAssertLessThan(mean, 0.045, "\(fixture.id)/\(identifier) 与原版差异过大，检查附件。")
+                    // 单独比较底栏，防止大面积原照片掩盖文字和 Logo 的错位。
+                    if template.nodes.contains(where: { $0.processorName == .watermark }) {
+                        let top = max(0, min(result.height - 1, context.source.height))
+                        let footerHeight = result.height - top
+                        let actualFooter = try result.cropped(x: 0, y: top, width: result.width, height: footerHeight).rgbaBytes()
+                        let expectedFooter = try golden.cropped(x: 0, y: top, width: result.width, height: footerHeight).rgbaBytes()
+                        var footerDifference = 0.0
+                        for index in stride(from: 0, to: actualFooter.count, by: 4) {
+                            for channel in 0..<3 { footerDifference += abs(Double(actualFooter[index + channel]) - Double(expectedFooter[index + channel])) }
+                        }
+                        let footerMean = footerDifference / Double(result.width * footerHeight * 3 * 255)
+                        XCTAssertLessThan(footerMean, 0.08, "\(fixture.id)/\(identifier) 底栏差异过大，不能仅凭整图均值通过。")
+                    }
                 }
             }
         }

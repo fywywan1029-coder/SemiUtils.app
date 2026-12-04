@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "reference" / "semi-utils-main"
+BASELINE = ROOT / "Tests" / "Fixtures" / "TemplateBaseline"
 DESTINATION = ROOT / "App" / "Resources" / "Templates"
 TEMPLATES = [
     ("标准水印", "standard", "标准水印"),
@@ -29,6 +30,14 @@ DIMENSIONS = {
 def text_binding(text: str) -> str:
     if "{{" not in text:
         return text
+    if "fmt_focal" in text:
+        return "${desktopParameters}"
+    if "fmt_date" in text:
+        return "${desktopDate}"
+    if "exif.Lens or" in text:
+        return "${desktopLens}"
+    if "exif.Model or" in text:
+        return "${desktopCamera}"
     if "file_dir" in text:
         return "${theme}"
     if "partition('Z')[0]" in text:
@@ -50,6 +59,9 @@ def dimension(value):
     if isinstance(value, (int, float)):
         return value
     value = value.strip()
+    match = re.fullmatch(r"{{\s*vmin\(([\d.]+)\)\s*}}", value)
+    if match:
+        return {"min": [{"vw": float(match[1])}, {"vh": float(match[1])}]}
     if "|min" in value:
         return {"min": [{unit: float(number)} for unit, number in re.findall(r"(vw|vh)\(([\d.]+)\)", value)]}
     match = re.fullmatch(r"{{\s*(vw|vh)\(([\d.]+)\)\s*}}", value)
@@ -102,6 +114,7 @@ def convert_node(original: dict) -> dict:
 def main():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     for original_name, identifier, display_name in TEMPLATES:
+        # 用户已明确要求所有模板与修改后的桌面源码一致。
         path = REFERENCE / "config" / "templates" / f"{original_name}.json"
         document = {"schema_version": 1, "id": identifier, "name": display_name,
                     "nodes": [convert_node(node) for node in json.loads(path.read_text(encoding="utf-8"))]}

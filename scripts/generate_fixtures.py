@@ -33,7 +33,7 @@ def main():
     logger.remove()
     metadata = {
         "Make": "NIKON CORPORATION", "CameraModelName": "NIKON Z_6_2", "LensModel": "NIKKOR Z 24-70mm f/4 S",
-        "FocalLengthIn35mmFormat": "50.0 mm", "FNumber": "4", "ShutterSpeed": "1/250", "ISO": "100",
+        "FocalLength": "50.0 mm", "FocalLengthIn35mmFormat": "50 mm", "FNumber": "4.0", "ShutterSpeed": "1/250", "ISO": "100",
         "DateTimeOriginal": "2026-12-02 10:24:36.000+08:00",
     }
     cases = [("landscape", 900, 600, 1, True), ("portrait", 600, 900, 1, True),
@@ -53,7 +53,8 @@ def main():
         exif[274] = orientation
         image.save(source, quality=95, subsampling=0, exif=exif)
         fields = dict(metadata) if has_metadata else {}
-        fields.update(ImageWidth=str(width), ImageHeight=str(height))
+        fields.update(ImageWidth=str(height if orientation in {5, 6, 7, 8} else width),
+                      ImageHeight=str(width if orientation in {5, 6, 7, 8} else height))
         # 缺少 Make 时源码自动选 default.png，保持其真实路径匹配行为。
         pipeline.get_exif = lambda path, fields=fields: fields
         case_result = {"id": case, "source": source.name, "raw_width": width, "raw_height": height,
@@ -96,7 +97,8 @@ def main():
         probes.append({"text": text, "font_path": font, "height": height, "trim": trim, "is_bold": bold,
                        "file": target.name, "expected_width": output.width, "expected_height": output.height,
                        "has_ink": output.getchannel("A").getextrema()[1] > 0})
-    manifest = {"pillow": pillow_version, "reference_version": "2.1.5", "cases": results, "text_probes": probes,
+    manifest = {"pillow": pillow_version, "reference_version": "user-modified-4e7b994", "cases": results, "text_probes": probes,
+                "reference_sha256": json.loads((ROOT / "docs/reference-sha256.json").read_text(encoding="utf-8")),
                 "notes": ["Original processors are imported without source edits.",
                           "ExifTool is replaced only by fixed metadata injection.",
                           "Fixtures are synthetic color patterns, not personal photos.",

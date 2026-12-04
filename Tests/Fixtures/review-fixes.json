@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-04",
+  "scope": "User requested an overall bug review. Normal rendering geometry, pipeline, templates, project and workflow remain unchanged from the desktop migration.",
+  "changes": {
+    "App/Models/PhotoMetadata.swift": {
+      "before": "37ae86cce0335f14590973f56534576399460b3a44fbbeecdd7af37a3a0e54ff",
+      "after": "797432d375ade9f54ba743de93bbf8322f0252d09471abe42e3ed17681ba8836",
+      "reason": "Keep integer EXIF 35mm focal labels consistent and reject out-of-range shutter reciprocals instead of trapping."
+    },
+    "App/Models/BuiltinTemplateMigration.swift": {
+      "before": "ee8d3cf787200297f50d1c6b889aa6ae8d7c64b3792d48f8cc7d3fbeca0df1b9",
+      "after": "375a445f66a9763d4119398fc84c69fb35ffc37de4d18fd7b386bf8c28b0ccc9",
+      "reason": "Use exact decimal comparison so tiny user edits never count as untouched factory defaults."
+    },
+    "App/Views/ContentView.swift": {
+      "before": "f461df43476eab9235f04ea395d0d6d50fadcb2e0aa15f80c4a59196cb855770",
+      "after": "90b91dab01d27e8de8a348cdf6e9bac61e6c8e2415426afd59292ae63b849ac1",
+      "reason": "Refresh the preview after export cancels a pending preview task."
+    }
+  },
+  "added_runtime_files": {
+    "App/Models/TemplateJSONNumber.swift": "f5a4eae7ccf0cecb06525fb692931fbba42fbb60992ddf1ae9845306f7bf75e8"
+  }
+}

@@ -35,7 +35,7 @@
 ## 尺寸和颜色
 
 - `100`：固定 100 个原始像素。
-- `{"vw": 3}`、`{"vh": 3}`：输入文件原始宽、高的 3%，与 EXIF 方向旋正后的尺寸分开保留。
+- `{"vw": 3}`、`{"vh": 3}`：输入照片经 EXIF 方向旋正后的宽、高的 3%，对应修改版桌面 app.py。
 - `{"min":[{"vw":2},{"vh":2}]}`：取最小值。
 - 预览按比例缩放固定像素和百分比尺寸；导出按原始像素计算。
 - 颜色为 CSS 名称、`#RGB`、`#RGBA`、`#RRGGBB`、`#RRGGBBAA` 或字符串 `"(232,141,52)"`。
@@ -49,6 +49,9 @@
 | `${parameters}` | 紧凑焦距、光圈、快门、ISO，使用原模板的回退规则 |
 | `${parametersStrict}` | 右下角参数模板的原始形式，保留焦距中的空格 |
 | `${parametersStyled}` | 经典留白样式：镜头实际焦距、保留一位小数的光圈、快门值及 ISO；例如 `9mm f/8.0 1/160 ISO125` |
+| `${desktopLens}`、`${desktopCamera}` | 修改版标准模板的镜头/机身字段回退链 |
+| `${desktopParameters}` | 当前桌面 fmt_focal / fmt_aperture / fmt_shutter 格式，真实焦距优先，缺 ISO 为 0 |
+| `${desktopDate}` | 当前桌面 fmt_date，日期前 10 字符、冒号改横线、缺失为 `-` |
 | `${focalLength}` | 镜头实际焦距，不含单位；缺失为 `-` |
 | `${date}` | 首个可用拍摄/创建日期的前 16 字符，缺失为 `0` |
 | `${dateOnly}` | 首个可用拍摄/创建日期的日期部分，缺失为 `0` |
@@ -73,7 +76,7 @@
 | `trim` | trim_left、trim_right、trim_top、trim_bottom |
 | `margin` | left_margin、right_margin、top_margin、bottom_margin、margin_color |
 | `margin_with_ratio` | ratio（例如 `"3:2"`）、margin_color |
-| `watermark` | blocks、四边边距、middle_spacing、left_logo/right_logo/center_logo、center_logo_height、delimiter_width/color、right_alignment、color |
+| `watermark` | blocks、四边边距、middle_spacing、left_logo/right_logo/center_logo、center_logo_height、logo_scale、delimiter_width/color、right_alignment、color |
 | `watermark_with_timestamp` | text_segments、height、text_alignment、text_spacing |
 | `rounded_corner` | border_radius |
 | `shadow` | shadow_radius、shadow_color |

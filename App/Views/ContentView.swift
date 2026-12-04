@@ -68,7 +68,10 @@ struct ContentView: View {
                 Section {
                     Button {
                         guard let template else { return }
-                        Task { await model.export(template: template, theme: theme, quality: Int(quality)) }
+                        Task {
+                            await model.export(template: template, theme: theme, quality: Int(quality))
+                            refreshPreview()
+                        }
                     } label: {
                         Label("处理并保存 \(model.photos.count) 张", systemImage: "square.and.arrow.down")
                             .frame(maxWidth: .infinity)
